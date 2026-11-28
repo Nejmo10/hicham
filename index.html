@@ -59,10 +59,15 @@
   table.edt button.del{border:0;background:none;color:var(--ko);font-size:16px;cursor:pointer;font-weight:700;padding:4px 8px}
   .barre{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
   .verdict{padding:6px 14px;border-radius:20px;font-weight:700;font-size:12.5px;display:inline-block}
-  .v-ok{background:#dcf3e3;color:var(--ok)} .v-ko{background:#fbe0e0;color:var(--ko)}
+  .v-ok{background:#dcf3e3;color:var(--ok)} .v-ko{background:#fbe0e0;color:var(--ko)} .v-inc{background:#e8ecf1;color:#55636f}
+  #cfgEtat{display:none;background:#fbe0e0;color:var(--ko);border:1px solid #e4a5a5;border-radius:8px;padding:10px 14px;font-size:12.5px;font-weight:600;margin:8px 0 12px}
+  table.edt td.g{font-size:10.5px;color:#63748a}
   .mini{font-size:11px;color:#63748a}
   .actionsmobile{display:none;position:fixed;bottom:0;left:0;right:0;z-index:40;background:#12263d;padding:8px 10px;gap:8px;justify-content:center;box-shadow:0 -2px 10px rgba(0,0,0,.3)}
   .actionsmobile .btn{flex:1;max-width:170px}
+  /* ---- Dossier (archives) ---- */
+  #dossierModal{display:none;position:fixed;inset:0;z-index:70;background:rgba(10,25,45,.55);overflow:auto;padding:20px 10px}
+  body.dossier #dossierModal{display:block}
   /* ---- Apercu plein ecran ---- */
   #barreApercu{display:none;position:fixed;top:0;left:0;right:0;z-index:60;background:#12263d;color:#fff;padding:8px 16px;gap:10px;align-items:center}
   body.apercu #barreApercu{display:flex}
@@ -141,6 +146,7 @@
   <button class="btn btn-vert" onclick="imprimer()" data-i18n="btn.imprimer">🖨 Imprimer / PDF</button>
   <button class="btn btn-bl" onclick="ouvrirAide()">❓ <span data-i18n="btn.aide">Aide</span></button>
   <button class="btn btn-bl" onclick="chargerExemple()" data-i18n="btn.exemple">📋 Exemple</button>
+  <button class="btn btn-bl" onclick="ouvrirDossier()" data-i18n="btn.dossier">🗂 Dossier</button>
   <button class="btn btn-gr" onclick="exporterJSON()" data-i18n="btn.jsonout">⬇ JSON</button>
   <button class="btn btn-gr" onclick="document.getElementById('impJSON').click()" data-i18n="btn.jsonin">⬆ Importer</button>
   <button class="btn btn-rouge" onclick="reinitialiser()" data-i18n="btn.reset">↺ Réinitialiser</button>
@@ -169,6 +175,9 @@
     <a href="#secConc" data-i18n="nav.conc">Conclusion &amp; références</a>
     <div class="grp" data-i18n="nav.meth">Méthode</div>
     <a href="#secCalc" data-i18n="nav.calc">Formules &amp; EMT</a>
+    <div class="grp" data-i18n="nav.metro">Métrologie</div>
+    <a href="#secCfg" data-i18n="nav.cfg">Configuration métrologique</a>
+    <a href="#secAudit" data-i18n="nav.audit">Journal d'audit</a>
   </nav>
 
   <main>
@@ -201,14 +210,29 @@
       <div class="champ"><label data-i18n="car.max">Portée maximale Max [kg]</label><input type="number" data-path="car.max"></div>
       <div class="champ"><label data-i18n="car.min">Portée minimale Min [kg]</label><input type="number" data-path="car.min"></div>
       <div class="champ"><label data-i18n="car.e">Échelon e = d [kg]</label><input type="number" data-path="car.e"></div>
+      <div class="champ"><label data-i18n="car.d">Échelon réel d [kg]</label><input type="number" data-path="car.d"></div>
       <div class="champ"><label data-i18n="car.classe">Classe d'exactitude</label>
         <select data-path="car.classe"><option>III</option><option>II</option><option>I</option><option>IIII</option></select></div>
       <div class="champ"><label data-i18n="car.nbAppui">Nombre de points d'appui (capteurs)</label><input type="number" data-path="car.nbAppui"></div>
+      <div class="champ"><label data-i18n="car.typeInstr">Type d'instrument</label><input data-path="car.typeInstrument"></div>
       <div class="champ"><label data-i18n="car.dim">Dimension du tablier [m]</label><input data-path="car.dim" data-i18n-ph="ph.dim"></div>
       <div class="champ"><label data-i18n="car.categorie">Catégorie</label><input data-path="car.categorie"></div>
       <div class="champ"><label data-i18n="car.scellement">Scellement</label><input data-path="car.scellement"></div>
       <div class="champ pleine"><label data-i18n="car.designation">Désignation complète (annexe du rapport)</label><input data-path="car.designation"></div>
       <div class="champ"><label data-i18n="car.temp">Température de fonctionnement</label><input data-path="car.temp"></div>
+    </div>
+    <div id="cfgEtat"></div>
+    <div class="grid">
+      <div class="champ"><label data-i18n="car.verif.type">Type de vérification</label>
+        <select data-path="verif.type">
+          <option value="initiale" data-i18n="verif.initiale">Vérification initiale</option>
+          <option value="service" data-i18n="verif.service">Vérification en service (subsequent)</option>
+        </select></div>
+      <div class="champ"><label data-i18n="car.verif.ref">Référence réglementaire applicable</label>
+        <select data-path="verif.ref">
+          <option value="oiml_r76_2006" data-i18n="ref.oiml">OIML R 76-1:2006 / R 76-2:2006</option>
+        </select></div>
+      <div class="champ"><label data-i18n="cfg.operateur">Opérateur / utilisateur</label><input data-path="operateur"></div>
     </div>
     <div class="formule" id="fPortee"></div>
   </section>
@@ -415,15 +439,33 @@
   </section>
 
   <section class="carte" id="secCalc">
-    <h2 data-i18n="sec.calc.h">Méthode de calcul (OIML R76 — classe III)</h2>
+    <h2 data-i18n="sec.calc.h">Méthode de calcul<span id="calcRef"></span></h2>
     <div class="formule">
       E₀ = I₀ − L₀ + ½ e − ΔL₀<br>
       E = I − L + ½ e − ΔL &nbsp;;&nbsp; Ec = E − E₀<br>
       P = I + ½ e − ΔL<br>
-      <b data-i18n="calc.emt">EMT (erreurs maximales tolérées)</b> : 0,5 e (m ≤ 500 e) • 1 e (500 e &lt; m ≤ 2000 e) • 1,5 e (m &gt; 2000 e)<br>
+      <b data-i18n="calc.emt">EMT (erreurs maximales tolérées)</b> : <span id="calcDyn"></span><br>
       <span data-i18n="calc.fluage">Fluage : ΔP ≤ 0,5 e après 30 min</span> • <span data-i18n="calc.fidelite">Fidélité : Pmax − Pmin ≤ |EMT|</span>
     </div>
     <p class="mini" data-i18n="calc.note">Tous les résultats sont recalculés automatiquement à chaque saisie. Le verdict de chaque essai peut être forcé via la liste « Verdict ». La conformité globale des 5 essais est reportée dans la page « II – Essais effectués » du PDF.</p>
+  </section>
+
+  <section class="carte" id="secCfg">
+    <h2 data-i18n="sec.cfg.h">Configuration métrologique</h2>
+    <p class="aide" data-i18n="sec.cfg.aide">Paramètres techniques et limites légales calculées par le moteur métrologique à partir de la référence réglementaire appliquée.</p>
+    <div id="cfgPage"></div>
+  </section>
+
+  <section class="carte" id="secAudit">
+    <h2 data-i18n="sec.audit.h">Journal d'audit des calculs</h2>
+    <p class="aide" data-i18n="sec.audit.aide">Chaque saisie, résultat calculé, limite utilisée et modification manuelle est enregistrée avec la référence réglementaire et l'utilisateur.</p>
+    <div class="barre"><button class="btn btn-rouge" onclick="viderAudit()" data-i18n="audit.vider">🗑 Vider le journal</button></div>
+    <table class="edt" id="tabAudit"><thead><tr>
+      <th data-i18n="audit.date">Date / heure</th><th data-i18n="audit.user">Utilisateur</th>
+      <th data-i18n="audit.type">Type</th><th data-i18n="audit.cible">Champ / essai</th>
+      <th data-i18n="audit.avant">Avant</th><th data-i18n="audit.apres">Après</th>
+      <th data-i18n="audit.ref">Référence</th>
+    </tr></thead><tbody></tbody></table>
   </section>
 
   </main>
@@ -452,6 +494,7 @@
       <div class="aide-etape"><div class="aide-num">4</div><div><b>Verdicts :</b> chaque essai reçoit un verdict ✔ Succès / ✖ Échec automatique (|Ec| ≤ EMT, Pmax − Pmin ≤ |EMT|, ΔP ≤ 0,5 e…). Vous pouvez le forcer via la liste « Verdict ». Le tableau « II – Essais effectués » du PDF se remplit tout seul.</div></div>
       <div class="aide-etape"><div class="aide-num">5</div><div><b>Génération du PDF :</b> cliquez sur « Aperçu du rapport » pour vérifier, puis sur « Imprimer / PDF » et choisissez « Enregistrer au format PDF » dans la fenêtre d'impression. Le rapport fait 8 pages, identique au modèle officiel (le document reste en français, langue officielle du rapport).</div></div>
       <div class="aide-etape"><div class="aide-num">6</div><div><b>Photos &amp; logo :</b> dans la section « Photos &amp; logo », ajoutez le logo de l'Office et les photos de l'instrument ; elles sont redimensionnées et insérées aux bons endroits du PDF.</div></div>
+      <div class="aide-etape"><div class="aide-num">7</div><div><b>Configuration métrologique &amp; audit :</b> la section « Configuration métrologique » affiche les données techniques, les EMT calculées par plage de charge et la source réglementaire (OIML R 76) de chaque limite. Le « Journal d'audit » enregistre chaque saisie, résultat, limite utilisée et modification manuelle avec l'utilisateur. Si une donnée obligatoire manque, le message « Configuration métrologique incomplète » s'affiche et aucun verdict de succès n'est émis. « 🗂 Dossier » archive les rapports terminés en copies immuables.</div></div>
       <h3>💾 Vos données</h3>
       <ul>
         <li>Tout est <b>sauvegardé automatiquement</b> dans votre appareil (aucune donnée n'est envoyée sur Internet).</li>
@@ -476,6 +519,7 @@
       <div class="aide-etape"><div class="aide-num">4</div><div><b>الحكم على النتائج :</b> يحصل كل اختبار على حكم آلي ✔ ناجح / ✖ فاشل (|Ec| ≤ EMT ، Pmax − Pmin ≤ |EMT| ، ΔP ≤ 0,5 e…) ويمكن إجباره يدويًا من قائمة « Verdict ». جدول « II – Essais effectués » في PDF يُملأ تلقائيًا.</div></div>
       <div class="aide-etape"><div class="aide-num">5</div><div><b>توليد PDF :</b> اضغط « Aperçu du rapport » للمعاينة ثم « Imprimer / PDF » واختر « Enregistrer au format PDF ». التقرير 8 صفحات مطابق للنموذج الرسمي (يبقى التقرير بالفرنسية لأنها لغة الوثيقة الرسمية).</div></div>
       <div class="aide-etape"><div class="aide-num">6</div><div><b>الصور والشعار :</b> من قسم « Photos &amp; logo » أضف شعار المكتب وصور الجهاز؛ تُصغَّر وتُدرج في أماكنها الصحيحة في التقرير.</div></div>
+      <div class="aide-etape"><div class="aide-num">7</div><div><b>الإعدادات المترولوجية والتدقيق :</b> قسم « Configuration métrologique » يعرض المعطيات التقنية وحدود EMT المحسوبة حسب نطاق الحمل ومصدر كل قاعدة (OIML R 76). وثائق « Journal d'audit » يسجل كل إدخال ونتيجة وحد مستعمل وتعديل يدوي مع اسم المستخدم. إذا انقصت معلومة إجبارية يظهر « Configuration métrologique incomplète » ولا يُصدر أي حكم بالنجاح. « 🗂 الملف » يأرشف التقارير المنجزة كنسخ غير قابل للتعديل.</div></div>
       <h3>💾 بياناتك</h3>
       <ul>
         <li>كل شيء <b>يُحفظ تلقائيًا</b> في جهازك (لا تُرسل أي بيانات إلى الإنترنت).</li>
@@ -495,8 +539,19 @@
   </div>
 </div>
 
+<div id="dossierModal" onclick="if(event.target===this)fermerDossier()">
+  <div class="aide-contenu">
+    <button class="aide-fermer" onclick="fermerDossier()">✖</button>
+    <h2 data-i18n="dos.h">🗂 Dossier — rapports archivés</h2>
+    <p class="aide" data-i18n="dos.aide">Les rapports archivés sont des copies immuables : toute modification d'un nouveau rapport ou de sa configuration n'affecte jamais les archives.</p>
+    <div class="barre" style="margin-bottom:10px"><button class="btn btn-vert" onclick="archiverRapport()" data-i18n="dos.archiver">💾 Archiver le rapport en cours</button></div>
+    <div id="dosListe"></div>
+  </div>
+</div>
+
 <div id="rapport"></div>
 
+<script src="moteur-metrologie.js"></script>
 <script>
 "use strict";
 /* ================== TRADUCTIONS ================== */
@@ -575,7 +630,22 @@ fr:{
 "ph.des":"Désignation","ph.kg":"kg","ph.pos":"01","ph.min":"00 min","ph.moy":"Moyen d'essai…","ph.skikda":"SKIKDA","ph.lieu":"Usine, chantier…","ph.marque":"Marque","ph.demandeur":"Société / organisme","ph.dim":"3,4 × 18","ph.ip":"IP65","ph.conf":"6 entrées / 1 sortie",
 "conf.exemple":"Charger l'exemple type (ENR/UPCI) ? Les données actuelles seront remplacées.",
 "conf.reset":"Effacer toutes les données et repartir d'un rapport vide ?",
-"alert.json":"Fichier JSON invalide.","kg":"kg","btn.del":"Supprimer la ligne","btn.retirer":"retirer"
+"alert.json":"Fichier JSON invalide.","kg":"kg","btn.del":"Supprimer la ligne","btn.retirer":"retirer",
+"v.inc":"Configuration métrologique incomplète",
+"cfg.banner":"Configuration métrologique incomplète — verdicts suspendus : {0}",
+"cfg.mq.ref":"référence réglementaire","cfg.mq.max":"Max","cfg.mq.min":"Min","cfg.mq.e":"échelon e","cfg.mq.d":"échelon d","cfg.mq.classe":"classe de précision","cfg.mq.classeRef":"classe non prévue par la référence réglementaire","cfg.mq.verif":"type de vérification",
+"car.d":"Échelon réel d [kg]","car.typeInstr":"Type d'instrument","car.verif.type":"Type de vérification","car.verif.ref":"Référence réglementaire applicable",
+"verif.initiale":"Vérification initiale","verif.service":"Vérification en service (subsequent)",
+"ref.oiml":"OIML R 76-1:2006 / R 76-2:2006","cfg.operateur":"Opérateur / utilisateur",
+"nav.metro":"Métrologie","nav.cfg":"Configuration métrologique","nav.audit":"Journal d'audit",
+"sec.cfg.h":"Configuration métrologique","sec.cfg.aide":"Paramètres techniques et limites légales calculées par le moteur métrologique à partir de la référence réglementaire appliquée.",
+"cfg.tech":"Données techniques","cfg.plages":"EMT selon la charge (calculée)","cfg.lim":"Limites d'acceptation de chaque essai (calculées)","cfg.form":"Formules utilisées","cfg.src":"Source de la règle","cfg.plage":"Plage de charge [kg]","cfg.emt":"EMT [kg]","cfg.enE":"Expression","cfg.test":"Essai","cfg.limite":"Limite d'acceptation","cfg.modif":"Dernière modification","cfg.jamais":"—","cfg.v.init":"Vérification initiale","cfg.v.serv":"Vérification en service",
+"sec.audit.h":"Journal d'audit des calculs","sec.audit.aide":"Chaque saisie, résultat calculé, limite utilisée et modification manuelle est enregistrée avec la référence réglementaire et l'utilisateur.",
+"audit.date":"Date / heure","audit.user":"Utilisateur","audit.type":"Type","audit.cible":"Champ / essai","audit.avant":"Avant","audit.apres":"Après","audit.ref":"Référence","audit.vider":"🗑 Vider le journal","audit.vide":"(journal vide)","audit.conf":"Supprimer définitivement toutes les entrées du journal d'audit ?",
+"audit.t.saisie":"Saisie","audit.t.config":"Configuration","audit.t.verdict":"Verdict manuel","audit.t.calcul":"Calculs / rapport",
+"btn.dossier":"🗂 Dossier",
+"dos.h":"🗂 Dossier — rapports archivés","dos.aide":"Les rapports archivés sont des copies immuables : toute modification d'un nouveau rapport ou de sa configuration n'affecte jamais les archives.","dos.archiver":"💾 Archiver le rapport en cours","dos.vide":"(aucun rapport archivé)","dos.ouvrir":"Ouvrir","dos.exporter":"Exporter","dos.supprimer":"Supprimer","dos.conf.ouvrir":"Ouvrir ce rapport archivé ? Le rapport en cours sera remplacé par une copie de l'archive (l'archive reste intacte).","dos.conf.suppr":"Supprimer définitivement cette archive ?",
+"rap.incomplet":"Configuration métrologique incomplète — essai non évalué.","cfg.rap.incomplet":"Configuration métrologique incomplète — critères non évalués."
 },
 ar:{
 "app.title":"تقرير التجارب — الاعتماد المؤقت للطراز",
@@ -648,7 +718,22 @@ ar:{
 "ph.des":"التسمية","ph.kg":"كغ","ph.pos":"01","ph.min":"00 د","ph.moy":"وسيلة التجربة…","ph.skikda":"سكيكدة","ph.lieu":"مصنع، ورشة…","ph.marque":"العلامة","ph.demandeur":"الشركة / الجهة","ph.dim":"3,4 × 18","ph.ip":"IP65","ph.conf":"6 مداخل / 1 مخرج",
 "conf.exemple":"تحميل المثال النموذجي (ENR/UPCI) ؟ ستُستبدل البيانات الحالية.",
 "conf.reset":"حذف جميع البيانات والبدء بتقرير فارغ ؟",
-"alert.json":"ملف JSON غير صالح.","kg":"كغ","btn.del":"حذف السطر","btn.retirer":"إزالة"
+"alert.json":"ملف JSON غير صالح.","kg":"كغ","btn.del":"حذف السطر","btn.retirer":"إزالة",
+"v.inc":"الإعدادات المترولوجية غير مكتملة",
+"cfg.banner":"الإعدادات المترولوجية غير مكتملة — تم تعليق الأحكام : {0}",
+"cfg.mq.ref":"المرجع التنظيمي","cfg.mq.max":"Max","cfg.mq.min":"Min","cfg.mq.e":"التدرج e","cfg.mq.d":"التدرج d","cfg.mq.classe":"فئة الدقة","cfg.mq.classeRef":"فئة غير منصوص عليها في المرجع التنظيمي","cfg.mq.verif":"نوع التحقق",
+"car.d":"التدرج الحقيقي d [كغ]","car.typeInstr":"نوع الجهاز","car.verif.type":"نوع التحقق","car.verif.ref":"المرجع التنظيمي المطبق",
+"verif.initiale":"التحقق الأولي","verif.service":"التحقق أثناء الخدمة (لاحق)",
+"ref.oiml":"OIML R 76-1:2006 / R 76-2:2006","cfg.operateur":"المشغّل / المستخدم",
+"nav.metro":"المترولوجيا","nav.cfg":"الإعدادات المترولوجية","nav.audit":"سجل التدقيق",
+"sec.cfg.h":"الإعدادات المترولوجية","sec.cfg.aide":"المعطيات التقنية والحدود القانونية تُحسب بواسطة محرك المترولوجيا انطلاقًا من المرجع التنظيمي المطبق.",
+"cfg.tech":"المعطيات التقنية","cfg.plages":"EMT حسب الحمل (محسوبة)","cfg.lim":"حدود قبول كل اختبار (محسوبة)","cfg.form":"المعادلات المستخدمة","cfg.src":"مصدر القاعدة","cfg.plage":"نطاق الحمل [كغ]","cfg.emt":"EMT [كغ]","cfg.enE":"العبارة","cfg.test":"الاختبار","cfg.limite":"حد القبول","cfg.modif":"آخر تعديل","cfg.jamais":"—","cfg.v.init":"تحقق أولي","cfg.v.serv":"تحقق أثناء الخدمة",
+"sec.audit.h":"سجل تدقيق الحسابات","sec.audit.aide":"كل إدخال ونتيجة محسوبة وحد مستعمل وتعديل يدوي يُسجَّل مع المرجع التنظيمي والمستخدم.",
+"audit.date":"التاريخ / الوقت","audit.user":"المستخدم","audit.type":"النوع","audit.cible":"الحقل / الاختبار","audit.avant":"قبل","audit.apres":"بعد","audit.ref":"المرجع","audit.vider":"🗑 إفراغ السجل","audit.vide":"(السجل فارغ)","audit.conf":"هل تريد حذف جميع مدخلات سجل التدقيق نهائيًا؟",
+"audit.t.saisie":"إدخال","audit.t.config":"إعدادات","audit.t.verdict":"حكم يدوي","audit.t.calcul":"حسابات / تقرير",
+"btn.dossier":"🗂 الملف",
+"dos.h":"🗂 الملف — التقارير المؤرشفة","dos.aide":"التقارير المؤرشفة نسخ غير قابلة للتعديل : أي تغيير في تقرير جديد أو في إعداداته لا يؤثر إطلاقًا على الأرشيف.","dos.archiver":"💾 أرشفة التقرير الحالي","dos.vide":"(لا يوجد تقرير مؤرشف)","dos.ouvrir":"فتح","dos.exporter":"تصدير","dos.supprimer":"حذف","dos.conf.ouvrir":"فتح هذا التقرير المؤرشف؟ سيُستبدل التقرير الحالي بنسخة من الأرشيف (يبقى الأرشيف سليمًا).","dos.conf.suppr":"هل تريد حذف هذا الأرشيف نهائيًا؟",
+"rap.incomplet":"الإعدادات المترولوجية غير مكتملة — الاختبار غير مُقيَّم.","cfg.rap.incomplet":"الإعدادات المترولوجية غير مكتملة — المعايير غير مُقيَّمة."
 }};
 function t(k){ return (TR[LANG] && TR[LANG][k]) || TR.fr[k] || k; }
 function tf(k){ const a=[...arguments].slice(1); return t(k).replace(/\{(\d+)\}/g,(m,i)=>a[+i]); }
@@ -673,8 +758,10 @@ function defaut(){
   return {
     gen:{wilaya:"", lieu:"", marque:"", demandeur:"", adrDG:"", adrUnite:"", titreInstrument:"",
       faitA:"", dateRapport:"", p1nom:"", p1role:"Inspecteur", p2nom:"", p2role:"Inspecteur", p3nom:"", p3role:"Contrôleur Principal"},
-    car:{max:100000, min:1000, e:50, classe:"III", nbAppui:6, dim:"", categorie:"IPFNA",
+    car:{max:100000, min:1000, e:50, d:50, classe:"III", nbAppui:6, dim:"", categorie:"IPFNA", typeInstrument:"IPFNA",
       scellement:"Scellement électronique", designation:"", temp:"-10 °C / +40 °C", ip:"IP65"},
+    verif:{type:"initiale", ref:"oiml_r76_2006"},
+    operateur:"", audit:[], cfgModifieLe:"",
     ind:{marque:"", type:"", fabricant:"", serie:""},
     cap:{marque:"", modele:"", classe:"C3", emax:40, emin:0, elim:60, sensib:"2 mV/V", tension:"5 V",
       zin:"700 ± 20% Ohms", zout:"706 ± 3.5% Ohms", series:"", fabricant:"HBM - Allemagne"},
@@ -701,8 +788,9 @@ function exemple(){
     faitA:"Skikda", dateRapport:"2026-05-21",
     p1nom:"Qamareddine DERBAL", p2nom:"Moussa RAIS", p3nom:"Rabah MEDHOUCHE"
   });
-  Object.assign(X.car,{max:100000, min:1000, e:50, classe:"III", nbAppui:6, dim:"18 x 4",
+  Object.assign(X.car,{max:100000, min:1000, e:50, d:50, classe:"III", nbAppui:6, dim:"18 x 4",
     designation:"PONT-BASCULE ÉLECTRONIQUE ENR/UPCI – ORION PLUS 18×4 m"});
+  X.operateur = "Inspecteur OAM — Skikda";
   Object.assign(X.ind,{marque:"EPELSA", type:"ORION PLUS", fabricant:"EPELSA - FRANCE", serie:"7138774"});
   Object.assign(X.cap,{marque:"HBM", modele:"C16A", classe:"C3", emax:40, emin:0, elim:60,
     series:"3429485. 3429496. 3429489. 3429486. 3429118. 3429512."});
@@ -777,6 +865,14 @@ function exemple(){
 let S;
 try{ S = JSON.parse(localStorage.getItem(CLE)) || exemple(); if(!S.verdicts) S.verdicts = defaut().verdicts; }
 catch(e){ S = exemple(); }
+(function migrer(){
+  const d = defaut();
+  ["gen","car","ind","cap","bj","photos","e0","exc","verdicts","conc","fluage","verif"].forEach(k=>{ if(S[k]===undefined) S[k]=d[k]; });
+  if(S.car.d===undefined||S.car.d===null||S.car.d==="") S.car.d = S.car.e;
+  if(!Array.isArray(S.audit)) S.audit = [];
+  if(S.operateur===undefined) S.operateur = "";
+  if(S.cfgModifieLe===undefined) S.cfgModifieLe = "";
+})();
 
 let saveT;
 function save(){ clearTimeout(saveT); saveT = setTimeout(()=>{ try{ localStorage.setItem(CLE, JSON.stringify(S)); }catch(e){} }, 250); }
@@ -790,7 +886,21 @@ function fmt(n, dec){
 }
 function fmtKg(n){ return (n===null||isNaN(n)) ? "" : n.toLocaleString("fr-FR",{maximumFractionDigits:0}); }
 function moitieE(){ return num(S.car.e)/2; }
-function mpe(load){ const e=num(S.car.e)||1; const m=Math.abs(load||0)/e; if(m<=500) return 0.5*e; if(m<=2000) return e; return 1.5*e; }
+function cfgMetro(){
+  return { max:num(S.car.max), min:num(S.car.min), e:num(S.car.e), d:num(S.car.d)||num(S.car.e),
+    classe:S.car.classe, nbAppui:num(S.car.nbAppui), typeInstrument:S.car.typeInstrument||S.car.categorie||"",
+    typeVerification:(S.verif&&S.verif.type)||"", reference:(S.verif&&S.verif.ref)||"" };
+}
+function mpe(load){ const emt = window.Metrologie.emtPour(cfgMetro(), load); return emt? emt.valeur : null; }
+function refLabel(id){ const r = window.Metrologie.reference(id); return r? r.label : (id||""); }
+function fmtDate(iso){ try{ return new Date(iso).toLocaleString("fr-FR"); }catch(e){ return iso||""; } }
+function journaliser(e){
+  S.audit.push({ts:new Date().toISOString(), utilisateur:S.operateur||"—", type:e.type,
+    cible:e.cible, avant:(e.avant===undefined?"":e.avant), apres:(e.apres===undefined?"":e.apres),
+    reference:(S.verif&&S.verif.ref)||""});
+  if(S.audit.length>500) S.audit.splice(0, S.audit.length-500);
+  save(); rendreAudit();
+}
 function dateFr(iso){
   if(!iso) return "";
   const p = iso.split("-");
@@ -804,16 +914,29 @@ function lierChamps(){
   $$("[data-path]").forEach(el=>{
     const v = getPath(S, el.dataset.path);
     el.value = (v===undefined||v===null)? "" : v;
-    el.addEventListener("input", ()=>{
+    const maj = ()=>{
       let val = el.value;
       if(el.type==="number") val = val===""? "" : parseFloat(val);
-      setPath(S, el.dataset.path, val);
+      const avant = getPath(S, el.dataset.path);
+      if(String(avant)===String(val)) return;
+      const p = el.dataset.path;
+      const type = (p.indexOf("car.")===0||p.indexOf("verif.")===0||p==="operateur") ? "config" : "saisie";
+      journaliser({type:type, cible:p, avant:avant, apres:val});
+      if(type==="config") S.cfgModifieLe = new Date().toISOString();
+      setPath(S, p, val);
       save(); calculerTout();
-    });
+    };
+    el.addEventListener("input", maj);
+    el.addEventListener("change", maj);
   });
   $$("[data-verdict]").forEach(el=>{
     el.value = S.verdicts[el.dataset.verdict] || "auto";
-    el.addEventListener("change", ()=>{ S.verdicts[el.dataset.verdict] = el.value; save(); calculerTout(); });
+    el.addEventListener("change", ()=>{
+      const avant = S.verdicts[el.dataset.verdict];
+      S.verdicts[el.dataset.verdict] = el.value;
+      journaliser({type:"verdict", cible:"verdicts."+el.dataset.verdict, avant:avant, apres:el.value});
+      save(); calculerTout();
+    });
   });
 }
 
@@ -887,104 +1010,271 @@ function ajoutLigne(key){
 }
 
 function E0(){
-  const I=num(S.e0.I), L=num(S.e0.L), dL=num(S.e0.dL), he=moitieE();
-  if([I,L,dL,he].some(v=>v===null)) return null;
-  return I - L + he - dL;
+  return window.Metrologie.erreurE0(num(S.e0.I), num(S.e0.L), moitieE(), num(S.e0.dL));
 }
-function setCalc(key, i, val, hors){
+function setCalc(key, i, val, hors, source){
   const td = document.querySelector('td[data-k="'+key+'"][data-i="'+i+'"]');
   if(!td) return;
   td.textContent = (val===null||val===undefined||isNaN(val))? "" : fmt(val, 2).replace(/,00$/,"");
   td.classList.toggle("hors", !!hors);
+  if(source!==undefined) td.title = source||"";
 }
 
 function calculerTout(){
-  const e0v = E0();
+  const M = window.Metrologie;
+  const cfg = cfgMetro();
+  const etat = M.verifierConfiguration(cfg);
+  const incomplet = !etat.complete;
+  const e0v = M.erreurE0(num(S.e0.I), num(S.e0.L), moitieE(), num(S.e0.dL));
   $(".res-e0").value = e0v===null? "" : fmt(e0v,0)+" kg";
   $("#f10e").textContent = fmtKg(10*num(S.car.e));
-  $("#fPortee").innerHTML = tf("fp", fmtKg(num(S.car.max)), fmtKg(num(S.car.max)/(num(S.car.e)||1)), fmt(moitieE(),2), fmtKg(mpe(num(S.car.max))));
+  const emtMax = mpe(num(S.car.max));
+  $("#fPortee").innerHTML = tf("fp", fmtKg(num(S.car.max)), fmtKg(num(S.car.max)/(num(S.car.e)||1)), fmt(moitieE(),2), emtMax===null?"\u2014":fmtKg(emtMax));
+
+  const bande = $("#cfgEtat");
+  if(incomplet){
+    bande.style.display = "block";
+    bande.textContent = tf("cfg.banner", etat.manquants.map(m=>t(m.cle)).join(", "));
+  } else bande.style.display = "none";
 
   S.tares.forEach((r,i)=>{
-    const I=num(r.I), dL=num(r.dL), he=moitieE();
-    setCalc("tares.reel", i, (I===null||dL===null||he===null)? null : I + he - dL);
+    setCalc("tares.reel", i, M.tareReelle(num(r.I), moitieE(), num(r.dL)));
   });
 
-  let pireExact = 0;
+  let jExact = null;
   S.exact.forEach((r,i)=>{
-    const L=num(r.L), Id=num(r.Id), Ic=num(r.Ic), dLd=num(r.dLd), dLc=num(r.dLc), he=moitieE();
-    const Ed = (Id===null||L===null||dLd===null||he===null||e0v===null)? null : Id - L + he - dLd;
-    const Ec_ = (Ic===null||L===null||dLc===null||he===null||e0v===null)? null : Ic - L + he - dLc;
-    const Edd = Ed===null? null : Ed - e0v;
-    const Ecc = Ec_===null? null : Ec_ - e0v;
-    const emt = L===null? null : mpe(L);
+    const L=num(r.L), he=moitieE();
+    const Ed = M.erreurE(num(r.Id), L, he, num(r.dLd));
+    const Ec_ = M.erreurE(num(r.Ic), L, he, num(r.dLc));
+    const Edd = M.erreurCorrigee(Ed, e0v), Ecc = M.erreurCorrigee(Ec_, e0v);
+    const lim = incomplet? null : M.limiteTest(cfg, "exactitude", L);
+    const emt = lim? lim.limite : null;
+    const jd = (emt!==null)? M.evaluer(Edd, emt) : null;
+    const jc = (emt!==null)? M.evaluer(Ecc, emt) : null;
     setCalc("exact.Ed", i, Ed); setCalc("exact.Ec_c", i, Ec_);
-    setCalc("exact.Ecd", i, Edd, emt!==null && Math.abs(Edd||0) > emt);
-    setCalc("exact.Ecc", i, Ecc, emt!==null && Math.abs(Ecc||0) > emt);
-    setCalc("exact.emt", i, emt);
-    [Edd,Ecc].forEach(v=>{ if(v!==null && emt!==null) pireExact = Math.max(pireExact, Math.abs(v) - emt); });
+    setCalc("exact.Ecd", i, Edd, jd===false, lim&&lim.source);
+    setCalc("exact.Ecc", i, Ecc, jc===false, lim&&lim.source);
+    setCalc("exact.emt", i, emt, false, lim&&(lim.libelle+" \u2014 "+lim.source));
+    if(jd===false||jc===false) jExact = false;
+    else if((jd===true||jc===true) && jExact===null) jExact = true;
   });
 
   const Lexc = num(S.exc.L);
-  let pireExc = 0;
+  let jExc = null;
   S.exc.rows.forEach((r,i)=>{
     const I=num(r.I), dL=num(r.dL), he=moitieE();
-    const E = (I===null||Lexc===null||dL===null||he===null||e0v===null)? null : I - Lexc + he - dL;
-    const Ec = E===null? null : E - e0v;
-    const emt = Lexc===null? null : mpe(Lexc);
-    setCalc("exc.E", i, E); setCalc("exc.Ec", i, Ec, emt!==null && Math.abs(Ec||0) > emt);
-    setCalc("exc.emt", i, emt);
-    if(Ec!==null && emt!==null) pireExc = Math.max(pireExc, Math.abs(Ec) - emt);
+    const E = M.erreurE(I, Lexc, he, dL);
+    const Ec = M.erreurCorrigee(E, e0v);
+    const lim = incomplet? null : M.limiteTest(cfg, "excentration", Lexc);
+    const emt = lim? lim.limite : null;
+    const j = (emt!==null)? M.evaluer(Ec, emt) : null;
+    setCalc("exc.E", i, E); setCalc("exc.Ec", i, Ec, j===false, lim&&lim.source);
+    setCalc("exc.emt", i, emt, false, lim&&(lim.libelle+" \u2014 "+lim.source));
+    if(j===false) jExc = false;
+    else if(j===true && jExc===null) jExc = true;
   });
 
+  const limMob = incomplet? null : M.limiteTest(cfg, "mobilite");
+  let jMob = null;
   S.mob.forEach((r,i)=>{
     const I1=num(r.I1), I2=num(r.I2);
-    setCalc("mob.diff", i, (I1===null||I2===null)? null : I2 - I1);
+    const diff = (I1===null||I2===null)? null : I2 - I1;
+    setCalc("mob.diff", i, diff, limMob && diff!==null && diff<=0, limMob&&limMob.source);
+    if(limMob && diff!==null){
+      if(diff>0){ if(jMob===null) jMob = true; }
+      else jMob = false;
+    }
   });
 
   function serieFid(arr, tbl, resDiv){
-    let Pmin=Infinity, Pmax=-Infinity, emtRef=null;
+    let Pmin=Infinity, Pmax=-Infinity, emtRef=null, j=null;
     arr.forEach((r,i)=>{
-      const I=num(r.I), dL=num(r.dL), he=moitieE();
-      const P = (I===null||dL===null||he===null)? null : I + he - dL;
-      const emt = I===null? null : mpe(I);
+      const I=num(r.I);
+      const P = M.chargeReelleP(I, moitieE(), num(r.dL));
+      const lim = incomplet? null : M.limiteTest(cfg, "fidelite", I);
+      const emt = lim? lim.limite : null;
       if(P!==null){ Pmin=Math.min(Pmin,P); Pmax=Math.max(Pmax,P); }
       if(emt!==null) emtRef=emt;
-      setCalc(tbl+".P", i, P); setCalc(tbl+".emt", i, emt);
+      setCalc(tbl+".P", i, P); setCalc(tbl+".emt", i, emt, false, lim&&(lim.libelle+" \u2014 "+lim.source));
     });
-    const ok = (Pmax-Pmin) <= emtRef;
-    $(resDiv).innerHTML = (Pmax===-Infinity)? "" :
-      tf("fid.res", fmt(Pmax-Pmin,0), fmt(emtRef,0))+" <b style=\"color:"+(ok?"var(--ok)":"var(--ko)")+"\">"+(ok?t("fid.ok"):t("fid.ko"))+"</b>";
-    return {etendue: Pmax===-Infinity? null : Pmax-Pmin, emt:emtRef};
+    const et = (Pmax===-Infinity)? null : Pmax-Pmin;
+    const jSerie = (et===null||emtRef===null)? null : M.evaluer(et, emtRef);
+    if(jSerie===false) j=false; else if(jSerie===true) j=true;
+    $(resDiv).innerHTML = (et===null)? "" :
+      tf("fid.res", fmt(et,0), emtRef===null?"\u2014":fmt(emtRef,0))+" <b style=\"color:"+(jSerie===false?"var(--ko)":"var(--ok)")+"\">"+(jSerie===false?t("fid.ko"):t("fid.ok"))+"</b>";
+    return {etendue:et, emt:emtRef, j:j};
   }
   const f1 = serieFid(S.fid1, "fid1", "#resFid1");
   const f2 = serieFid(S.fid2, "fid2", "#resFid2");
+  let jFid = null;
+  if(f1.j===false||f2.j===false) jFid = false;
+  else if(f1.j===true||f2.j===true) jFid = true;
 
-  let pireFlu = 0; const demiE = moitieE();
+  const limFlu = incomplet? null : M.limiteTest(cfg, "fluage");
+  const limFluV = limFlu? limFlu.limite : null;
+  let jFlu = null;
   S.flu.forEach((r,i)=>{
-    const I=num(r.I), dL=num(r.dL), L=num(r.L), he=moitieE();
-    const P = (I===null||dL===null||he===null)? null : I + he - dL;
-    const dP = (P===null||L===null)? null : Math.abs(P - L);
-    setCalc("flu.P", i, P); setCalc("flu.dP", i, dP, demiE!==null && (dP||0) > demiE);
-    if(dP!==null && demiE!==null) pireFlu = Math.max(pireFlu, dP - demiE);
+    const L=num(r.L);
+    const P = M.chargeReelleP(num(r.I), moitieE(), num(r.dL));
+    const dP = M.variationFluage(P, L);
+    const j = (limFluV!==null)? M.evaluer(dP, limFluV) : null;
+    setCalc("flu.P", i, P); setCalc("flu.dP", i, dP, j===false, limFlu&&limFlu.source);
+    if(j===false) jFlu = false;
+    else if(j===true && jFlu===null) jFlu = true;
   });
 
   function vBadge(id, autoOk, force, detail){
     const el = $(id);
+    if(autoOk===null){
+      el.innerHTML = "<span class=\"verdict v-inc\">"+t("v.inc")+"</span><span class=\"mini\" style=\"margin-left:8px\">"+detail+"</span>";
+      return null;
+    }
     const ok = force==="succes"? true : force==="echec"? false : autoOk;
     el.innerHTML = "<span class=\"verdict "+(ok?"v-ok":"v-ko")+"\">"+(ok?t("v.ok"):t("v.ko"))+"</span><span class=\"mini\" style=\"margin-left:8px\">"+detail+"</span>";
     return ok;
   }
   const vExc = S.verdicts.excentration, vMob = S.verdicts.mobilite, vFid = S.verdicts.fidelite, vFlu = S.verdicts.fluage;
-  const rExact = vBadge("#verdictExact", pireExact<=0, "auto", t("v.exact.d"));
-  const rExc = vBadge("#verdictExc", pireExc<=0, vExc, t("v.exc.d"));
-  const autoMob = S.mob.every(r=>{ const d = num(r.I2)-num(r.I1); return isNaN(d)? true : d > 0; });
-  const rMob = vBadge("#verdictMob", autoMob, vMob, t("v.mob.d"));
-  const autoFid = (f1.etendue===null || f2.etendue===null)? true : (f1.etendue<=f1.emt && f2.etendue<=f2.emt);
-  const rFid = vBadge("#verdictFid", autoFid, vFid, t("v.fid.d"));
-  const autoFlu = pireFlu<=0;
-  const rFlu = vBadge("#verdictFlu", autoFlu, vFlu, t("v.flu.d"));
+  const rExact = vBadge("#verdictExact", jExact, "auto", t("v.exact.d"));
+  const rExc = vBadge("#verdictExc", jExc, vExc, t("v.exc.d"));
+  const rMob = vBadge("#verdictMob", jMob, vMob, t("v.mob.d"));
+  const rFid = vBadge("#verdictFid", jFid, vFid, t("v.fid.d"));
+  const rFlu = vBadge("#verdictFlu", jFlu, vFlu, t("v.flu.d"));
   window._verdicts = {exact:rExact, excentration:rExc, mobilite:rMob, fidelite:rFid, fluage:rFlu};
+  window._regles = incomplet? null : M.resumeRegles(cfg);
+
+  const dyn = $("#calcDyn");
+  if(dyn) dyn.innerHTML = window._regles?
+    (esc(window._regles.reference)+" \u2014 "+window._regles.emtRanges.map(p=>esc(p.enE)+" ("+fmtKg(p.emt)+" kg) : "+fmtKg(p.de)+"\u2013"+fmtKg(p.a)+" kg").join(" \u2022 "))
+    : t("v.inc");
+  const calcRef = $("#calcRef");
+  if(calcRef) calcRef.textContent = window._regles? " \u2014 "+window._regles.reference : "";
+
+  let parties = ["E0="+(e0v===null?"\u2014":fmtKg(e0v))];
+  if(jExact!==null) parties.push("exact: "+(jExact?"conforme":"non conforme"));
+  if(jExc!==null) parties.push("excentration: "+(jExc?"conforme":"non conforme"));
+  if(jMob!==null) parties.push("mobilite: "+(jMob?"conforme":"non conforme"));
+  if(jFid!==null) parties.push("fidelite: "+(jFid?"conforme":"non conforme")+" (etendues "+(f1.etendue===null?"\u2014":fmtKg(f1.etendue))+"/"+(f2.etendue===null?"\u2014":fmtKg(f2.etendue))+", EMT "+(f1.emt===null?"\u2014":fmtKg(f1.emt))+")");
+  if(jFlu!==null) parties.push("fluage: "+(jFlu?"conforme":"non conforme")+" (limite "+(limFluV===null?"\u2014":fmtKg(limFluV))+" kg)");
+  window._resumeCalc = parties.join(" ; ")+" ; ref="+(window._regles? window._regles.reference : "\u2014");
+
+  rendreConfigPage();
+  rendreAudit();
   construireRapport();
+}
+
+/* ---------- page configuration métrologique ---------- */
+function rendreConfigPage(){
+  const M = window.Metrologie;
+  const cfg = cfgMetro();
+  const etat = M.verifierConfiguration(cfg);
+  const c = S.car, v = S.verif||{};
+  function ligne(k, val){ return "<tr><td class=\"g\" style=\"text-align:left\">"+esc(t(k))+"</td><td>"+esc(val===""?"\u2014":val)+"</td></tr>"; }
+  let h = "";
+  h += "<h3 style=\"color:var(--bleu);margin:10px 0 6px\">"+t("cfg.tech")+"</h3><table class=\"edt\"><tbody>";
+  h += ligne("car.max", fmtKg(num(c.max))+" kg");
+  h += ligne("car.min", fmtKg(num(c.min))+" kg");
+  h += ligne("car.e", fmt(num(c.e),2)+" kg");
+  h += ligne("car.d", fmt(num(c.d),2)+" kg");
+  h += ligne("car.classe", c.classe||"");
+  h += ligne("car.typeInstr", c.typeInstrument||c.categorie||"");
+  h += ligne("car.nbAppui", c.nbAppui||"");
+  h += ligne("car.verif.type", v.type==="service"? t("cfg.v.serv") : v.type==="initiale"? t("cfg.v.init") : "");
+  h += ligne("car.verif.ref", refLabel(v.ref));
+  h += ligne("cfg.modif", S.cfgModifieLe? fmtDate(S.cfgModifieLe) : t("cfg.jamais"));
+  h += "</tbody></table>";
+  if(!etat.complete){
+    h += "<div style=\"background:#fbe0e0;color:var(--ko);border-radius:8px;padding:10px 14px;font-weight:600;margin-top:10px\">"+tf("cfg.banner", etat.manquants.map(m=>t(m.cle)).join(", "))+"</div>";
+  } else {
+    const regles = M.resumeRegles(cfg);
+    h += "<h3 style=\"color:var(--bleu);margin:14px 0 6px\">"+t("cfg.plages")+"</h3><table class=\"edt\"><thead><tr><th>"+t("cfg.plage")+"</th><th>"+t("cfg.emt")+"</th><th>"+t("cfg.enE")+"</th><th style=\"text-align:left\">"+t("cfg.src")+"</th></tr></thead><tbody>"
+      + regles.emtRanges.map(p=>"<tr><td>"+fmtKg(p.de)+" \u2013 "+fmtKg(p.a)+"</td><td>"+fmtKg(p.emt)+"</td><td>"+esc(p.enE)+"</td><td class=\"g\" style=\"text-align:left;font-size:10px\">"+esc(p.source)+"</td></tr>").join("")
+      + "</tbody></table>";
+    const Lexc = num(S.exc.L) || cfg.max;
+    const essais = [
+      ["exactitude", cfg.max],
+      ["excentration", Lexc],
+      ["fidelite", cfg.max],
+      ["fluage", cfg.max],
+      ["mobilite", cfg.max]
+    ];
+    h += "<h3 style=\"color:var(--bleu);margin:14px 0 6px\">"+t("cfg.lim")+"</h3><table class=\"edt\"><thead><tr><th>"+t("cfg.test")+"</th><th>"+t("cfg.limite")+"</th><th style=\"text-align:left\">"+t("cfg.src")+"</th></tr></thead><tbody>"
+      + essais.map(e2=>{ const l = M.limiteTest(cfg, e2[0], e2[1]);
+        return "<tr><td>"+esc(e2[0])+"</td><td>"+(l? esc(l.libelle)+" "+(e2[1]!==null?"[m="+fmtKg(e2[1])+" kg]":"") : "\u2014")+"</td><td class=\"g\" style=\"text-align:left;font-size:10px\">"+(l? esc(l.source):"\u2014")+"</td></tr>"; }).join("")
+      + "</tbody></table>";
+  }
+  h += "<h3 style=\"color:var(--bleu);margin:14px 0 6px\">"+t("cfg.form")+"</h3>"
+    + "<div class=\"formule\">E\u2080 = I\u2080 \u2212 L\u2080 + \u00bde \u2212 \u0394L\u2080 &nbsp;;&nbsp; E = I \u2212 L + \u00bde \u2212 \u0394L &nbsp;;&nbsp; Ec = E \u2212 E\u2080<br>P = I + \u00bde \u2212 \u0394L &nbsp;;&nbsp; \u0394P = |P \u2212 L|</div>";
+  $("#cfgPage").innerHTML = h;
+}
+
+/* ---------- journal d'audit ---------- */
+function rendreAudit(){
+  const tb = $("#tabAudit tbody"); if(!tb) return;
+  tb.innerHTML = "";
+  if(!S.audit.length){
+    const tr = document.createElement("tr");
+    tr.innerHTML = "<td colspan=\"7\" class=\"mini\">"+t("audit.vide")+"</td>";
+    tb.appendChild(tr); return;
+  }
+  S.audit.slice().reverse().forEach(e=>{
+    const tr = document.createElement("tr");
+    tr.innerHTML = "<td style=\"white-space:nowrap\">"+esc(fmtDate(e.ts))+"</td><td>"+esc(e.utilisateur||"")+"</td>"
+      + "<td>"+esc(t("audit.t."+e.type))+"</td><td>"+esc(e.cible||"")+"</td>"
+      + "<td>"+esc(String(e.avant==null?"":e.avant))+"</td><td>"+esc(String(e.apres==null?"":e.apres))+"</td>"
+      + "<td class=\"g\" style=\"font-size:10px\">"+esc(refLabel(e.reference))+"</td>";
+    tb.appendChild(tr);
+  });
+}
+function viderAudit(){
+  if(!confirm(t("audit.conf"))) return;
+  S.audit = []; save(); rendreAudit();
+}
+function journaliserCalcul(){
+  if(!window._resumeCalc) return;
+  const last = S.audit[S.audit.length-1];
+  if(last && last.type==="calcul" && last.apres===window._resumeCalc) return;
+  journaliser({type:"calcul", cible:"rapport", avant:"", apres:window._resumeCalc});
+}
+
+/* ---------- dossier (archives) ---------- */
+const CLEARCH = "rapportOAM_archives_v1";
+function archives(){ try{ return JSON.parse(localStorage.getItem(CLEARCH)) || []; }catch(e){ return []; } }
+function sauverArchives(a){ try{ localStorage.setItem(CLEARCH, JSON.stringify(a)); }catch(e){} }
+function archiverRapport(){
+  const a = archives();
+  a.push({id:Date.now(), date:new Date().toISOString(),
+    titre:(S.gen.titreInstrument||S.gen.marque||"\u2014"), demandeur:(S.gen.demandeur||""),
+    snapshot:JSON.parse(JSON.stringify(S))});
+  sauverArchives(a); rendreDossier();
+}
+function ouvrirDossier(){ document.body.classList.add("dossier"); rendreDossier(); }
+function fermerDossier(){ document.body.classList.remove("dossier"); }
+function rendreDossier(){
+  const a = archives(); const el = $("#dosListe"); if(!el) return;
+  if(!a.length){ el.innerHTML = "<p class=\"mini\">"+t("dos.vide")+"</p>"; return; }
+  el.innerHTML = a.slice().reverse().map(x=>
+    "<div style=\"border:1px solid #dfe6ee;border-radius:8px;padding:8px 12px;margin:6px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap\">"
+    +"<b style=\"flex:1;min-width:160px\">"+esc(x.titre)+"</b><span class=\"mini\">"+esc(x.demandeur||"")+"</span><span class=\"mini\" style=\"white-space:nowrap\">"+esc(fmtDate(x.date))+"</span>"
+    +"<button class=\"btn btn-bl\" onclick=\"ouvrirArchive("+x.id+")\">"+t("dos.ouvrir")+"</button>"
+    +"<button class=\"btn btn-gr\" onclick=\"exporterArchive("+x.id+")\">"+t("dos.exporter")+"</button>"
+    +"<button class=\"btn btn-rouge\" onclick=\"supprimerArchive("+x.id+")\">"+t("dos.supprimer")+"</button></div>").join("");
+}
+function ouvrirArchive(id){
+  const x = archives().find(y=>y.id===id); if(!x) return;
+  if(!confirm(t("dos.conf.ouvrir"))) return;
+  S = JSON.parse(JSON.stringify(x.snapshot));
+  try{ localStorage.setItem(CLE, JSON.stringify(S)); }catch(e){}
+  fermerDossier(); location.reload();
+}
+function exporterArchive(id){
+  const x = archives().find(y=>y.id===id); if(!x) return;
+  const el = document.createElement("a");
+  el.href = URL.createObjectURL(new Blob([JSON.stringify(x.snapshot,null,2)], {type:"application/json"}));
+  el.download = "archive-rapport-"+x.id+".json"; el.click();
+}
+function supprimerArchive(id){
+  if(!confirm(t("dos.conf.suppr"))) return;
+  sauverArchives(archives().filter(y=>y.id!==id)); rendreDossier();
 }
 
 /* ---------- photos ---------- */
@@ -1026,6 +1316,7 @@ function imgHTML(cle, cap){
   return "<div class=\"fig\"><img src=\""+v+"\"><div class=\"cap\">"+esc(cap)+"</div></div>";
 }
 function croix(ok){
+  if(ok===null || ok===undefined) return "<b>"+esc(t("rap.incomplet"))+"</b>";
   return "<span class=\"case "+(ok?"croix":"")+"\"></span> Succès. &nbsp; <span class=\"case "+(ok?"":"croix")+"\" style=\"opacity:.35\"></span> Échec.";
 }
 function construireRapport(){
@@ -1249,17 +1540,17 @@ function construireRapport(){
       + fluRows + "</table>"
       + "<p class=\"checkline\">"+croix(r5)+"</p></div>"
     + "<div class=\"encadre\">"
-      + "<b>Rappel des critères appliqués (OIML R76 — classe "+esc(c.classe)+") :</b><br>"
-      + "EMT : 0,5 e (m ≤ 500 e) • 1 e (500 e &lt; m ≤ 2000 e) • 1,5 e (m &gt; 2000 e) — soit ici 0,5 e = "+fmtKg(0.5*num(c.e))+" kg ; 1 e = "+fmtKg(num(c.e))+" kg ; 1,5 e = "+fmtKg(1.5*num(c.e))+" kg.<br>"
-      + "Fluage : ΔP ≤ 0,5 e • Fidélité : P<sub>max</sub> − P<sub>min</sub> ≤ |EMT| • E₀ = "+fmtKg(e0v)+" kg."
-    + "</div>"
-    + pied(8) + "</div>";
+      + (window._regles ?
+        ("<b>Rappel des critères appliqués ("+esc(window._regles.reference)+" — "+(window._regles.typeVerification==="service"?"vérification en service":"vérification initiale")+", classe "+esc(c.classe)+") :</b><br>"
+        + "EMT : "+window._regles.emtRanges.map(p=>esc(p.enE)+" = "+fmtKg(p.emt)+" kg ("+fmtKg(p.de)+" à "+fmtKg(p.a)+" kg)").join(" • ")+"."+"<br>"
+        + "Fluage : ΔP ≤ 0,5 e • Fidélité : P<sub>max</sub> − P<sub>min</sub> ≤ |EMT| • E₀ = "+fmtKg(e0v)+" kg.")
+        : "<b>"+esc(t("cfg.rap.incomplet"))+"</b>")
 }
 
 /* ---------- actions ---------- */
-function ouvrirApercu(){ calculerTout(); document.body.classList.add("apercu"); window.scrollTo(0,0); }
+function ouvrirApercu(){ calculerTout(); journaliserCalcul(); document.body.classList.add("apercu"); window.scrollTo(0,0); }
 function fermerApercu(){ document.body.classList.remove("apercu"); }
-function imprimer(){ calculerTout(); setTimeout(function(){ window.print(); }, 120); }
+function imprimer(){ calculerTout(); journaliserCalcul(); setTimeout(function(){ window.print(); }, 120); }
 function chargerExemple(){
   if(!confirm(t("conf.exemple"))) return;
   S = exemple(); localStorage.setItem(CLE, JSON.stringify(S)); location.reload();

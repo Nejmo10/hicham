@@ -12,6 +12,26 @@ Ouvrir [`index.html`](index.html) dans un navigateur : saisir les données de l'
 - Export / import des données en **JSON**.
 - Le rapport généré reste entièrement en français (document officiel).
 
+## Moteur métrologique dynamique
+
+Aucune valeur d'EMT n'est codée en dur dans l'application : toutes les limites d'acceptation sont calculées par le moteur [`moteur-metrologie.js`](moteur-metrologie.js) à partir de la configuration technique de chaque instrument :
+
+- **Données techniques** : Max, Min, e, d, classe de précision (I/II/III/IIII), type d'instrument, nombre de points d'appui, type de vérification (initiale ou en service), référence réglementaire applicable.
+- **Référence réglementaire** : [OIML R 76-1:2006 / R 76-2:2006](https://www.oiml.org) — EMT selon la classe et m en e (§3.5.1.2), EMT en service = 2 × EMT initiale (§3.5.1.3), répétabilité (§3.6.1), excentration (§3.6.2), seuil de discrimination (§3.8), fluage ΔP ≤ 0,5 e (§3.9.4.1).
+- **Limites par essai avec source** : chaque test (performance de pesage, excentration, mobilité, fidélité, fluage) utilise sa propre équation et sa propre limite, et la **source réglementaire de chaque limite est affichée** (info-bulle des cellules EMT, page de configuration, encadré du rapport).
+- **Configuration incomplète** : si une donnée obligatoire manque, le bandeau « Configuration métrologique incomplète » s'affiche, les verdicts sont suspendus et **aucun verdict de succès n'est émis**.
+- **Page « Configuration métrologique »** : données techniques, paramètres légaux, EMT par plage de charge, limites de chaque essai, formules utilisées, source de chaque règle et date de dernière modification.
+- **Journal d'audit** : chaque saisie, résultat calculé, limite utilisée, modification manuelle de verdict, utilisateur et référence réglementaire sont enregistrés (exportés avec le JSON).
+- **🗂 Dossier (archives)** : les rapports archivés sont des copies immuables ; modifier un nouveau rapport ou sa configuration n'affecte jamais les rapports historiques.
+
+## Tests
+
+Vérifier tous les calculs (valeurs de référence du rapport OAM original) :
+
+```bash
+node tests/test-moteur.js
+```
+
 ## Installation sur téléphone (PWA)
 
 L'application est une **PWA** : installable comme une vraie application, utilisable **hors ligne**.

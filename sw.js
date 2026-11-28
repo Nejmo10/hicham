@@ -1,7 +1,8 @@
-const CACHE = "rapport-v1";
+const CACHE = "rapport-v2";
 const ASSETS = [
   "./",
   "./index.html",
+  "./moteur-metrologie.js",
   "./manifest.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
