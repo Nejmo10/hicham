@@ -574,7 +574,7 @@ var REFERENCES = {
     sourceMpe: "OIML R 76-1:2006, §3.5.1.2 — EMT à la vérification (initiale), selon la classe et m en e",
     sourceService: "OIML R 76-1:2006, §3.5.1.3 — EMT en service = 2 × EMT à la vérification initiale",
     sourceFidelite: "OIML R 76-1:2006, §3.6.1 (répétabilité) — l'étendue des pesées d'une même charge ≤ |EMT| pour cette charge",
-    sourceExcentration: "OIML R 76-1:2006, §3.6.2 (charge en différentes positions) — les indications doivent respecter les EMT",
+    sourceExcentration: "OIML R 76-1:2006, §3.6.2 (charge en différentes positions) — les indications doivent respecter les EMT ; limite appliquée = EMT de la plage contenant Max/3 (conforme au modèle OAM, p.7 : EMT = 50 kg pour Max = 100 000 kg, e = 50 kg)",
     sourceFluage: "OIML R 76-1:2006, §3.9.4.1 (variation dans le temps) — ΔP ≤ 0,5 e pendant les 30 min (essai R 76-2 : ΔP ≤ 0,2 e entre 15 et 30 min)",
     sourceMobilite: "OIML R 76-1:2006, §3.8 (seuil de discrimination) — changement d'indication détecté (essai avec ± 1/10 d et 1,4 d)"
   }
@@ -675,11 +675,21 @@ function limiteTest(cfg, essai, m) {
     return { mode: "changement", limite: 0, source: etatM.reference.sourceMobilite,
              libelle: "I₂ − I₁ > 0 (changement détecté)" };
   }
+  if (essai === "excentration") {
+    var etatE = verifierConfiguration(cfg);
+    if (!etatE.complete) return null;
+    /* Limite = EMT de la plage contenant Max/3 (charge de référence de
+       l'essai d'excentration) — conforme au modèle OAM p.7 : pour
+       Max = 100 000 kg, e = 50 kg → Max/3 = 33 333 kg = 667 e → 1 e = 50 kg. */
+    var emtE = emtPour(cfg, cfg.max / 3) || emtPour(cfg, cfg.max);
+    if (!emtE) return null;
+    return { limite: emtE.valeur, source: etatE.reference.sourceExcentration,
+             libelle: "|Ec| ≤ " + emtE.valeur + " kg (" + emtE.facteur + " e)" };
+  }
   var emt = emtPour(cfg, m);
   if (!emt) return null;
   var src = emt.source;
   if (essai === "fidelite") src = emt.source + " ; " + reference(cfg.reference).sourceFidelite;
-  if (essai === "excentration") src = emt.source + " ; " + reference(cfg.reference).sourceExcentration;
   return { limite: emt.valeur, source: src, libelle: "|E| ≤ " + emt.valeur + " kg (" + emt.facteur + " e)" };
 }
 
@@ -1053,9 +1063,9 @@ function exemple(){
   X.fid2 = [{n:"01", I:84800, dL:25},{n:"02", I:84800, dL:30},{n:"03", I:84800, dL:14}];
   X.flu = [
     {L:96850, t:"00 min", I:96850, dL:10},
-    {L:"", t:"05 min", I:96850, dL:48},
-    {L:"", t:"15 min", I:96850, dL:40},
-    {L:"", t:"30 min", I:96850, dL:45}
+    {L:96850, t:"05 min", I:96850, dL:48},
+    {L:96850, t:"15 min", I:96850, dL:40},
+    {L:96850, t:"30 min", I:96850, dL:45}
   ];
   X.moyens = [
     "Camion et masses étalons à 500 kg (Certificats d'étalonnage N° : 445/OAM/AWO/2025 du 01/07/2025 respectivement)",

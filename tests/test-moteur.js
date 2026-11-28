@@ -79,8 +79,10 @@ eq("classe IIII à 20 kg (m = 200 e, borne) = 1 e = 0,1 kg", M.emtPour(cfgIIII, 
 section("Limites d'acceptation par essai");
 eq("exactitude : limite = EMT à m", M.limiteTest(cfgInit, "exactitude", 30950).limite, 50);
 eq("exactitude : source cite §3.5.1.2", M.limiteTest(cfgInit, "exactitude", 30950).source.indexOf("3.5.1.2") > -1, true);
-eq("excentration : limite = EMT à L", M.limiteTest(cfgInit, "excentration", 5700).limite, 25);
+eq("excentration : limite = EMT à Max/3 = 50 kg (modèle OAM p.7)", M.limiteTest(cfgInit, "excentration", 5700).limite, 50);
 eq("excentration : source cite §3.6.2", M.limiteTest(cfgInit, "excentration", 5700).source.indexOf("3.6.2") > -1, true);
+eq("excentration : source documente Max/3", M.limiteTest(cfgInit, "excentration", 5700).source.indexOf("Max/3") > -1, true);
+eq("excentration en service : limite doublée = 100 kg", M.limiteTest(cfgService, "excentration", 5700).limite, 100);
 eq("fidelite : limite = EMT", M.limiteTest(cfgInit, "fidelite", 45850).limite, 50);
 eq("fidelite : source cite §3.6.1", M.limiteTest(cfgInit, "fidelite", 45850).source.indexOf("3.6.1") > -1, true);
 eq("fluage : limite = 0,5 e = 25 kg", M.limiteTest(cfgInit, "fluage").limite, 25);
@@ -129,6 +131,30 @@ eq("plage 2 : 25 000 à 100 000 kg", plages[1].de + "-" + plages[1].a, "25000-10
 eq("plage 2 : EMT 50 kg (1 e)", plages[1].emt, 50);
 eq("plages en service : EMT doublées", M.plagesEmt(cfgService)[0].emt, 50);
 eq("config incomplète -> aucune plage", M.plagesEmt(Object.assign({}, cfgInit, { classe: "" })).length, 0);
+
+/* ---------- 7bis. Valeurs de référence du rapport OAM original ---------- */
+section("Valeurs de référence du rapport OAM original");
+const demiE = 25;
+const taresPdf = [
+  [5000, 25, 5000], [3700, 18, 3707], [8100, 20, 8105], [3950, 18, 3957],
+  [9750, 32, 9743], [9750, 10, 9765], [9750, 27, 9748], [9700, 30, 9695],
+  [9750, 20, 9755], [14900, 35, 14890], [9700, 27, 9698], [5750, 26, 5749]
+];
+taresPdf.forEach(function (r, i) {
+  eq("tare réelle ligne " + (i + 1) + " : " + r[0] + " + ½e − " + r[1] + " = " + r[2],
+     M.tareReelle(r[0], demiE, r[1]), r[2]);
+});
+const fluPdf = [[10, 15], [48, 23], [40, 15], [45, 20]];
+fluPdf.forEach(function (r, i) {
+  const P = M.chargeReelleP(96850, demiE, r[0]);
+  eq("fluage " + (i * 5 < 10 ? "00" : "0" + i * 5) + " min : ΔP = " + r[1] + " kg",
+     M.variationFluage(P, 96850), r[1]);
+});
+eq("mobilité 5700 : I₂ − I₁ = 23 kg", 5723 - 5700, 23);
+eq("mobilité 45850 : I₂ − I₁ = 18 kg", 45868 - 45850, 18);
+eq("mobilité 96850 : I₂ − I₁ = 18 kg", 96868 - 96850, 18);
+eq("mobilité : mode changement, diff 23 > 0 → conforme", M.limiteTest(cfgInit, "mobilite").mode === "changement" && 23 > 0, true);
+eq("excentration 5700 : Ec = −1 ≤ 50 → conforme", M.evaluer(M.erreurCorrigee(M.erreurE(5700, 5700, demiE, 26), 0), 50), true);
 
 /* ---------- 7. Résumé des règles (page configuration + rapport) ---------- */
 section("Résumé des règles");
