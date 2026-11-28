@@ -53,7 +53,10 @@ eq("EMT à 25 000 kg (m = 500 e, borne incluse) = 0,5 e = 25 kg", M.emtPour(cfgI
 eq("EMT à 25 001 kg (m > 500 e) = 1 e = 50 kg", M.emtPour(cfgInit, 25001).valeur, 50);
 eq("EMT à 30 950 kg (ligne du rapport) = 50 kg", M.emtPour(cfgInit, 30950).valeur, 50);
 eq("EMT à 100 000 kg (m = 2000 e, borne incluse) = 50 kg", M.emtPour(cfgInit, 100000).valeur, 50);
-eq("charge < Min -> EMT indisponible", M.emtPour(cfgInit, 500), null);
+eq("charge < Min (0, 50, 500 kg) -> EMT de la première plage = 25 kg", M.emtPour(cfgInit, 500).valeur, 25);
+eq("charge < Min : sousMin = true", M.emtPour(cfgInit, 500).sousMin, true);
+eq("charge < Min : source documentée", M.emtPour(cfgInit, 500).source.indexOf("m < Min") > -1, true);
+eq("charge = 0 -> EMT de la première plage = 25 kg", M.emtPour(cfgInit, 0).valeur, 25);
 eq("charge > Max -> EMT indisponible", M.emtPour(cfgInit, 100050), null);
 eq("EMT source = §3.5.1.2", M.emtPour(cfgInit, 30950).source.indexOf("3.5.1.2") > -1, true);
 eq("EMT facteur affiché = 1 e", M.emtPour(cfgInit, 30950).facteur, 1);
