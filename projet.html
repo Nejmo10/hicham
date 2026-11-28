@@ -8,9 +8,6 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Rapport Essais">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icons/icon-192.png">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
 <title>Rapport d'Essais — Approbation de Modèle (Pont-Bascule)</title>
 <style>
   :root{
@@ -140,6 +137,8 @@
     header.app h1{font-size:14px}
     .btn{padding:7px 10px;font-size:12px}
   }
+  #pied{text-align:center;padding:18px 10px;margin-top:26px;border-top:1px solid #e2e8f0;color:#64748b;font-size:13px;letter-spacing:.4px}
+  @media print{#pied{border-top-color:#cbd5e1;color:#475569}}
 </style>
 </head>
 <body>
@@ -1826,9 +1825,9 @@ rendreTableaux();
 apercuPhotos();
 calculerTout();
 window.addEventListener("afterprint", fermerApercu);
-if("serviceWorker" in navigator && location.protocol.indexOf("http")===0){
-  navigator.serviceWorker.register("sw.js").catch(function(){});
-}
 </script>
+
+<footer id="pied">by Derbal Qamareddine — Annexe Skikda</footer>
+
 </body>
 </html>
