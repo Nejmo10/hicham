@@ -1,10 +1,19 @@
 /* =====================================================================
    Tests du moteur métrologique dynamique — valeurs de référence issues
    du rapport original OAM (approbation de modèle ERO, ENR/UPCI, Skikda).
-   Exécution : node tests/test-moteur.js
+   Exécution : node tests/test-moteur.js (extrait le moteur intégré de index.html)
    ===================================================================== */
 "use strict";
-const M = require("../moteur-metrologie.js");
+const fs = require("fs");
+const path = require("path");
+/* Le moteur est intégré dans index.html (fichier unique) : on l'extrait
+   pour l'exécuter sous Node — index.html reste l'unique source de vérité. */
+const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf-8");
+const m = html.match(/<script>\s*\/\* MOTEUR METROLOGIQUE DYNAMIQUE[\s\S]*?<\/script>/);
+if (!m) { console.error("Moteur métrologique introuvable dans index.html"); process.exit(1); }
+const tmpEngine = path.join(require("os").tmpdir(), "moteur-extrait-" + Date.now() + ".js");
+fs.writeFileSync(tmpEngine, m[0].replace(/^<script>/, "").replace(/<\/script>$/, ""));
+const M = require(tmpEngine);
 
 let nPass = 0, nFail = 0;
 const echecs = [];
