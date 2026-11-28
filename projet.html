@@ -331,6 +331,7 @@
   <section class="carte" id="secExc">
     <h2 data-i18n="sec.exc.h">2) Essai d'excentration de charge</h2>
     <p class="aide" data-i18n="sec.exc.aide">La fraction nécessaire de la portée maximale doit être appliquée à chaque point d'appui (une ligne par capteur).</p>
+    <div class="mini" id="excNote" style="margin:2px 0 8px"></div>
     <div class="grid">
       <div class="champ"><label data-i18n="exc.L">Charge appliquée L [kg]</label><input type="number" data-path="exc.L"></div>
       <div class="champ"><label data-i18n="lbl.verdict">Verdict (auto / forcé)</label>
@@ -350,6 +351,7 @@
 
   <section class="carte" id="secMob">
     <h2 data-i18n="sec.mob.h">3) Essai de mobilité</h2>
+    <p class="mini" data-i18n="mob.note">Les colonnes « Charge enlevée / Ajout de 1/10 d / Charge sup. de 1,4 d » sont informatives (données du document original) et n'entrent pas dans le calcul ; vérifiez que « Charge sup. de 1,4 d » correspond bien à 1,4 × d. Le critère réglementaire (OIML R 76-1 §3.8) est le changement d'indication détecté : I₂ − I₁ > 0.</p>
     <p class="aide" data-i18n="sec.mob.aide">Détection : retrait de charge puis ajout de 1/10 d jusqu'au changement d'indication ; I₂ − I₁ = déplacement détecté.</p>
     <div class="grid">
       <div class="champ"><label data-i18n="lbl.verdict">Verdict (auto / forcé)</label>
@@ -416,6 +418,7 @@
       <tbody></tbody>
     </table>
     <div class="barre"><button class="btn btn-bl" onclick="ajoutLigne('flu')" data-i18n="btn.addLecture">➕ Ajouter une lecture</button></div>
+    <div id="resFlu" class="mini"></div>
     <div id="verdictFlu"></div>
   </section>
 
@@ -574,8 +577,8 @@ var REFERENCES = {
     sourceMpe: "OIML R 76-1:2006, §3.5.1.2 — EMT à la vérification (initiale), selon la classe et m en e",
     sourceService: "OIML R 76-1:2006, §3.5.1.3 — EMT en service = 2 × EMT à la vérification initiale",
     sourceFidelite: "OIML R 76-1:2006, §3.6.1 (répétabilité) — l'étendue des pesées d'une même charge ≤ |EMT| pour cette charge",
-    sourceExcentration: "OIML R 76-1:2006, §3.6.2 (charge en différentes positions) — les indications doivent respecter les EMT ; limite appliquée = EMT de la plage contenant Max/3 (conforme au modèle OAM, p.7 : EMT = 50 kg pour Max = 100 000 kg, e = 50 kg)",
-    sourceFluage: "OIML R 76-1:2006, §3.9.4.1 (variation dans le temps) — ΔP ≤ 0,5 e pendant les 30 min (essai R 76-2 : ΔP ≤ 0,2 e entre 15 et 30 min)",
+    sourceExcentration: "OIML R 76-1:2006, §3.6.2 — les indications doivent respecter les EMT à la charge réellement appliquée (§3.5.1.2) ; charge de référence de l'essai : Max/3 (§3.6.2.1) ou Max/(n−1) si plus de 4 points d'appui (§3.6.2.2) ; instruments à charge mobile (§3.6.2.4) : conditions particulières",
+    sourceFluage: "OIML R 76-1:2006, §3.9.4.1 — variation |I₃₀ − I₀| ≤ 0,5 e ; essai R 76-2 : |I₃₀ − I₁₅| ≤ 0,2 e entre 15 et 30 min (variations calculées sur les ΔP du tableau, méthode du modèle OAM p.8)",
     sourceMobilite: "OIML R 76-1:2006, §3.8 (seuil de discrimination) — changement d'indication détecté (essai avec ± 1/10 d et 1,4 d)"
   }
 };
@@ -666,8 +669,8 @@ function limiteTest(cfg, essai, m) {
   if (essai === "fluage") {
     var etatF = verifierConfiguration(cfg);
     if (!etatF.complete) return null;
-    return { limite: 0.5 * cfg.e, source: etatF.reference.sourceFluage,
-             libelle: "ΔP ≤ 0,5 e" };
+    return { limite: 0.5 * cfg.e, limite15: 0.2 * cfg.e, source: etatF.reference.sourceFluage,
+             libelle: "ΔP(00→30) ≤ 0,5 e et ΔP(15→30) ≤ 0,2 e" };
   }
   if (essai === "mobilite") {
     var etatM = verifierConfiguration(cfg);
@@ -675,22 +678,23 @@ function limiteTest(cfg, essai, m) {
     return { mode: "changement", limite: 0, source: etatM.reference.sourceMobilite,
              libelle: "I₂ − I₁ > 0 (changement détecté)" };
   }
-  if (essai === "excentration") {
-    var etatE = verifierConfiguration(cfg);
-    if (!etatE.complete) return null;
-    /* Limite = EMT de la plage contenant Max/3 (charge de référence de
-       l'essai d'excentration) — conforme au modèle OAM p.7 : pour
-       Max = 100 000 kg, e = 50 kg → Max/3 = 33 333 kg = 667 e → 1 e = 50 kg. */
-    var emtE = emtPour(cfg, cfg.max / 3) || emtPour(cfg, cfg.max);
-    if (!emtE) return null;
-    return { limite: emtE.valeur, source: etatE.reference.sourceExcentration,
-             libelle: "|Ec| ≤ " + emtE.valeur + " kg (" + emtE.facteur + " e)" };
-  }
   var emt = emtPour(cfg, m);
   if (!emt) return null;
   var src = emt.source;
   if (essai === "fidelite") src = emt.source + " ; " + reference(cfg.reference).sourceFidelite;
+  if (essai === "excentration") src = emt.source + " ; " + reference(cfg.reference).sourceExcentration;
   return { limite: emt.valeur, source: src, libelle: "|E| ≤ " + emt.valeur + " kg (" + emt.facteur + " e)" };
+}
+
+/* Charge de référence de l'essai d'excentration — OIML R 76-1:2006 :
+   Max/3 (§3.6.2.1) ou Max/(n−1) si la plate-forme a plus de 4 points
+   d'appui (§3.6.2.2). Retourne null si la configuration est incomplète. */
+function chargeExcentration(cfg) {
+  var etat = verifierConfiguration(cfg);
+  if (!etat.complete) return null;
+  var n = Math.abs(Number(cfg.nbAppui) || 0);
+  if (n > 4) return { charge: cfg.max / (n - 1), base: "Max/(n−1)", clause: "§3.6.2.2", n: n };
+  return { charge: cfg.max / 3, base: "Max/3", clause: "§3.6.2.1", n: n };
 }
 
 /* ---------- Évaluation ---------- */
@@ -754,6 +758,7 @@ var API = {
   plagesEmt: plagesEmt,
   limiteTest: limiteTest,
   evaluer: evaluer,
+  chargeExcentration: chargeExcentration,
   erreurE0: erreurE0,
   erreurE: erreurE,
   erreurCorrigee: erreurCorrigee,
@@ -836,14 +841,14 @@ fr:{
 "sec.conc.h":"Conclusion & références administratives",
 "conc.ref1":"Réponse du Directeur d'Unité (référence)","conc.ref2":"Correspondance de l'Office Algérien de Métrologie (référence)","conc.ref3":"Mission (référence)",
 "sec.calc.h":"Méthode de calcul (OIML R76 — classe III)","calc.emt":"EMT (erreurs maximales tolérées)",
-"calc.fluage":"Fluage : ΔP ≤ 0,5 e après 30 min","calc.fidelite":"Fidélité : Pmax − Pmin ≤ |EMT|",
+"calc.fluage":"Fluage : ΔP(00→30) ≤ 0,5 e et ΔP(15→30) ≤ 0,2 e","calc.fidelite":"Fidélité : Pmax − Pmin ≤ |EMT|",
 "calc.note":"Tous les résultats sont recalculés automatiquement à chaque saisie. Le verdict de chaque essai peut être forcé via la liste « Verdict ». La conformité globale des 5 essais est reportée dans la page « II – Essais effectués » du PDF.",
 "ap.titre":"Aperçu du rapport (8 pages)","ap.fermer":"✖ Fermer l'aperçu",
 "fp":"Portée en échelons : Max = {0} kg = {1} e • ½ e = {2} kg • EMT à Max = {3} kg",
 "v.ok":"✔ Succès","v.ko":"✖ Échec",
 "v.exact.d":"Toutes les erreurs corrigées respectent l'EMT","v.exc.d":"E = I − L + ½e − ΔL ; Ec = E − E₀",
 "v.mob.d":"Changement d'indication détecté (I₂ > I₁) — verdict modifiable","v.fid.d":"Étendue des 2 séries ≤ |EMT|","v.flu.d":"ΔP ≤ 0,5 e à chaque instant",
-"fid.res":"Pmax − Pmin = {0} kg • |EMT| = {1} kg →","fid.ok":"Conforme","fid.ko":"Non conforme",
+"fid.res":"Pmax − Pmin = {0} kg • |EMT| = {1} kg →","flu.res":"Variation 00→30 min : {0} kg ≤ {1} (0,5 e) • 15→30 min : {2} kg ≤ {3} (0,2 e)","exc.note":"Vérification indépendante (OIML R 76-1 §3.6.2) : charge de référence de l'essai = {0} kg ({1}) ; charge appliquée ici : {2} kg → EMT à cette charge = {3} kg (§3.5.1.2). Les valeurs historiques du document original sont conservées à titre documentaire.","mob.note":"Les colonnes « Charge enlevée / Ajout de 1/10 d / Charge sup. de 1,4 d » sont informatives (données du document original) et n'entrent pas dans le calcul ; vérifiez que « Charge sup. de 1,4 d » correspond bien à 1,4 × d. Le critère réglementaire (OIML R 76-1 §3.8) est le changement d'indication détecté : I₂ − I₁ > 0.","fid.ok":"Conforme","fid.ko":"Non conforme",
 "ph.des":"Désignation","ph.kg":"kg","ph.pos":"01","ph.min":"00 min","ph.moy":"Moyen d'essai…","ph.skikda":"SKIKDA","ph.lieu":"Usine, chantier…","ph.marque":"Marque","ph.demandeur":"Société / organisme","ph.dim":"3,4 × 18","ph.ip":"IP65","ph.conf":"6 entrées / 1 sortie",
 "conf.exemple":"Charger l'exemple type (ENR/UPCI) ? Les données actuelles seront remplacées.",
 "conf.reset":"Effacer toutes les données et repartir d'un rapport vide ?",
@@ -924,14 +929,14 @@ ar:{
 "sec.conc.h":"الخلاصة والمراجع الإدارية",
 "conc.ref1":"رد مدير الوحدة (المرجع)","conc.ref2":"مراسلة المكتب الجزائري للمقاييس (المرجع)","conc.ref3":"البعثة (المرجع)",
 "sec.calc.h":"منهجية الحساب (OIML R76 — الفئة III)","calc.emt":"EMT (الحدود القصوى للأخطاء المسموحة)",
-"calc.fluage":"الزحف : ΔP ≤ 0,5 e بعد 30 دقيقة","calc.fidelite":"التكرارية : Pmax − Pmin ≤ |EMT|",
+"calc.fluage":"الزحف : ΔP(00→30) ≤ 0,5 e و ΔP(15→30) ≤ 0,2 e","calc.fidelite":"التكرارية : Pmax − Pmin ≤ |EMT|",
 "calc.note":"تُحسب جميع النتائج تلقائيًا مع كل إدخال. يمكن إجبار الحكم يدويًا من قائمة « Verdict ». تُنقل نتيجة المطابقة الإجمالية للتجارب الخمس إلى صفحة « II – Essais effectués » في ملف PDF.",
 "ap.titre":"معاينة التقرير (8 صفحات)","ap.fermer":"✖ إغلاق المعاينة",
 "fp":"المدى بالتدرجات : Max = {0} كغ = {1} e • ½ e = {2} كغ • EMT عند Max = {3} كغ",
 "v.ok":"✔ ناجح","v.ko":"✖ فاشل",
 "v.exact.d":"جميع الأخطاء المصحّحة ضمن الحدود المسموحة","v.exc.d":"E = I − L + ½e − ΔL ؛ Ec = E − E₀",
 "v.mob.d":"تم كشف تغيّر القراءة (I₂ > I₁) — يمكن تغيير الحكم","v.fid.d":"مدى السلسلتين ≤ |EMT|","v.flu.d":"ΔP ≤ 0,5 e في كل لحظة",
-"fid.res":"Pmax − Pmin = {0} كغ • |EMT| = {1} كغ ←","fid.ok":"مطابق","fid.ko":"غير مطابق",
+"fid.res":"Pmax − Pmin = {0} كغ • |EMT| = {1} كغ ←","flu.res":"التغيّر 00→30 د : {0} كغ ≤ {1} (0,5 e) • 15→30 د : {2} كغ ≤ {3} (0,2 e)","exc.note":"التحقق المستقل (OIML R 76-1 §3.6.2) : الحمل المرجعي للاختبار = {0} كغ ({1}) ؛ الحمل المطبّق هنا : {2} كغ → EMT عند هذه الحملة = {3} كغ (§3.5.1.2). القيم التاريخية للوثيقة الأصلية محفوظة كما هي للتوثيق.","mob.note":"الأعمدة « الحمل المزال / إضافة 1/10 d / إنقاص 1,4 d » للمعلومية فقط (بيانات الوثيقة الأصلية) ولا تدخل في الحساب ؛ تحقق أن « إنقاص 1,4 d » يطابق 1,4 × d فعليًا. المعيار القانوني (OIML R 76-1 §3.8) هو اكتشاف تغيّر الإشارة : I₂ − I₁ > 0.","fid.ok":"مطابق","fid.ko":"غير مطابق",
 "ph.des":"التسمية","ph.kg":"كغ","ph.pos":"01","ph.min":"00 د","ph.moy":"وسيلة التجربة…","ph.skikda":"سكيكدة","ph.lieu":"مصنع، ورشة…","ph.marque":"العلامة","ph.demandeur":"الشركة / الجهة","ph.dim":"3,4 × 18","ph.ip":"IP65","ph.conf":"6 مداخل / 1 مخرج",
 "conf.exemple":"تحميل المثال النموذجي (ENR/UPCI) ؟ ستُستبدل البيانات الحالية.",
 "conf.reset":"حذف جميع البيانات والبدء بتقرير فارغ ؟",
@@ -1295,6 +1300,16 @@ function calculerTout(){
     else if(j===true && jExc===null) jExc = true;
   });
 
+  const excNote = $("#excNote");
+  if(incomplet || !excNote) excNote.innerHTML = "";
+  else {
+    const ce = M.chargeExcentration(cfg);
+    const emtLexc = mpe(Lexc);
+    excNote.innerHTML = tf("exc.note",
+      ce? fmtKg(ce.charge):"\u2014", ce? esc(ce.clause):"",
+      fmtKg(Lexc), emtLexc===null?"\u2014":fmtKg(emtLexc));
+  }
+
   const limMob = incomplet? null : M.limiteTest(cfg, "mobilite");
   let jMob = null;
   S.mob.forEach((r,i)=>{
@@ -1333,16 +1348,31 @@ function calculerTout(){
 
   const limFlu = incomplet? null : M.limiteTest(cfg, "fluage");
   const limFluV = limFlu? limFlu.limite : null;
-  let jFlu = null;
+  const limFluV15 = limFlu? limFlu.limite15 : null;
+  const dPs = [];
   S.flu.forEach((r,i)=>{
     const L=num(r.L);
     const P = M.chargeReelleP(num(r.I), moitieE(), num(r.dL));
     const dP = M.variationFluage(P, L);
-    const j = (limFluV!==null)? M.evaluer(dP, limFluV) : null;
-    setCalc("flu.P", i, P); setCalc("flu.dP", i, dP, j===false, limFlu&&limFlu.source);
-    if(j===false) jFlu = false;
-    else if(j===true && jFlu===null) jFlu = true;
+    dPs.push(dP);
+    setCalc("flu.P", i, P); setCalc("flu.dP", i, dP, dP!==null && limFluV!==null && dP>limFluV, limFlu&&limFlu.source);
   });
+  /* Conditions OIML R 76-1 §3.9.4.1 / R 76-2 — méthode du modèle OAM (p.8) :
+     variations calculées sur les ΔP du tableau. */
+  function idxFlu(lbl, defaut){ const i = S.flu.findIndex(r=>String(r.t||"").indexOf(lbl)>-1); return i>-1? i : defaut; }
+  const dP0  = dPs[idxFlu("00", 0)] !== undefined ? dPs[idxFlu("00", 0)] : null;
+  const dP15 = dPs[idxFlu("15", 2)] !== undefined ? dPs[idxFlu("15", 2)] : null;
+  const dP30 = dPs[idxFlu("30", S.flu.length-1)] !== undefined ? dPs[idxFlu("30", S.flu.length-1)] : null;
+  const v0030 = (dP0!==null && dP30!==null)? Math.abs(dP30-dP0) : null;
+  const v1530 = (dP15!==null && dP30!==null)? Math.abs(dP30-dP15) : null;
+  const jA = (v0030!==null && limFluV!==null)? M.evaluer(v0030, limFluV) : null;
+  const jB = (v1530!==null && limFluV15!==null)? M.evaluer(v1530, limFluV15) : null;
+  let jFlu = null;
+  if(jA===false||jB===false) jFlu = false;
+  else if(jA===true && jB===true) jFlu = true;
+  $("#resFlu").innerHTML = (v0030===null && v1530===null)? "" :
+    tf("flu.res", v0030===null?"\u2014":fmt(v0030,0), limFluV===null?"\u2014":fmt(limFluV,0), v1530===null?"\u2014":fmt(v1530,0), limFluV15===null?"\u2014":fmt(limFluV15,0))
+    + " <b style=\"color:"+((jA===false||jB===false)?"var(--ko)":"var(--ok)")+"\">"+((jA===false||jB===false)?t("fid.ko"):t("fid.ok"))+"</b>";
 
   function vBadge(id, autoOk, force, detail){
     const el = $(id);
@@ -1375,7 +1405,7 @@ function calculerTout(){
   if(jExc!==null) parties.push("excentration: "+(jExc?"conforme":"non conforme"));
   if(jMob!==null) parties.push("mobilite: "+(jMob?"conforme":"non conforme"));
   if(jFid!==null) parties.push("fidelite: "+(jFid?"conforme":"non conforme")+" (etendues "+(f1.etendue===null?"\u2014":fmtKg(f1.etendue))+"/"+(f2.etendue===null?"\u2014":fmtKg(f2.etendue))+", EMT "+(f1.emt===null?"\u2014":fmtKg(f1.emt))+")");
-  if(jFlu!==null) parties.push("fluage: "+(jFlu?"conforme":"non conforme")+" (limite "+(limFluV===null?"\u2014":fmtKg(limFluV))+" kg)");
+  if(jFlu!==null) parties.push("fluage: "+(jFlu?"conforme":"non conforme")+" (\u0394P(00\u219230) \u2264 "+(limFluV===null?"\u2014":fmtKg(limFluV))+" kg ; \u0394P(15\u219230) \u2264 "+(limFluV15===null?"\u2014":fmtKg(limFluV15))+" kg)");
   window._resumeCalc = parties.join(" ; ")+" ; ref="+(window._regles? window._regles.reference : "\u2014");
 
   rendreConfigPage();
@@ -1764,7 +1794,7 @@ function construireRapport(){
       + (window._regles ?
         ("<b>Rappel des critères appliqués ("+esc(window._regles.reference)+" — "+(window._regles.typeVerification==="service"?"vérification en service":"vérification initiale")+", classe "+esc(c.classe)+") :</b><br>"
         + "EMT : "+window._regles.emtRanges.map(p=>esc(p.enE)+" = "+fmtKg(p.emt)+" kg ("+fmtKg(p.de)+" à "+fmtKg(p.a)+" kg)").join(" • ")+"."+"<br>"
-        + "Fluage : ΔP ≤ 0,5 e • Fidélité : P<sub>max</sub> − P<sub>min</sub> ≤ |EMT| • E₀ = "+fmtKg(e0v)+" kg.")
+        + "Fluage : ΔP(00→30) ≤ 0,5 e et ΔP(15→30) ≤ 0,2 e • Fidélité : P<sub>max</sub> − P<sub>min</sub> ≤ |EMT| • E₀ = "+fmtKg(e0v)+" kg.")
         : "<b>"+esc(t("cfg.rap.incomplet"))+"</b>")
 }
 

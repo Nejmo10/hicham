@@ -79,14 +79,18 @@ eq("classe IIII à 20 kg (m = 200 e, borne) = 1 e = 0,1 kg", M.emtPour(cfgIIII, 
 section("Limites d'acceptation par essai");
 eq("exactitude : limite = EMT à m", M.limiteTest(cfgInit, "exactitude", 30950).limite, 50);
 eq("exactitude : source cite §3.5.1.2", M.limiteTest(cfgInit, "exactitude", 30950).source.indexOf("3.5.1.2") > -1, true);
-eq("excentration : limite = EMT à Max/3 = 50 kg (modèle OAM p.7)", M.limiteTest(cfgInit, "excentration", 5700).limite, 50);
-eq("excentration : source cite §3.6.2", M.limiteTest(cfgInit, "excentration", 5700).source.indexOf("3.6.2") > -1, true);
-eq("excentration : source documente Max/3", M.limiteTest(cfgInit, "excentration", 5700).source.indexOf("Max/3") > -1, true);
-eq("excentration en service : limite doublée = 100 kg", M.limiteTest(cfgService, "excentration", 5700).limite, 100);
+eq("excentration : limite = EMT à la charge appliquée (5700 kg) = 25 kg", M.limiteTest(cfgInit, "excentration", 5700).limite, 25);
+eq("excentration : source cite §3.6.2 et §3.6.2.2", M.limiteTest(cfgInit, "excentration", 5700).source.indexOf("3.6.2") > -1, true);
+eq("excentration : charge de référence Max/(n−1) = 20 000 kg (n = 6)", M.chargeExcentration(cfgInit).charge, 20000);
+eq("excentration : base documentée §3.6.2.2", M.chargeExcentration(cfgInit).clause, "§3.6.2.2");
+eq("excentration : Max/3 si n ≤ 4", M.chargeExcentration(Object.assign({}, cfgInit, { nbAppui: 3 })).charge, 100000/3);
+eq("excentration en service : limite doublée = 50 kg", M.limiteTest(cfgService, "excentration", 5700).limite, 50);
 eq("fidelite : limite = EMT", M.limiteTest(cfgInit, "fidelite", 45850).limite, 50);
 eq("fidelite : source cite §3.6.1", M.limiteTest(cfgInit, "fidelite", 45850).source.indexOf("3.6.1") > -1, true);
-eq("fluage : limite = 0,5 e = 25 kg", M.limiteTest(cfgInit, "fluage").limite, 25);
+eq("fluage : limite 00→30 = 0,5 e = 25 kg", M.limiteTest(cfgInit, "fluage").limite, 25);
+eq("fluage : limite 15→30 = 0,2 e = 10 kg", M.limiteTest(cfgInit, "fluage").limite15, 10);
 eq("fluage : source cite §3.9.4.1", M.limiteTest(cfgInit, "fluage").source.indexOf("3.9.4.1") > -1, true);
+eq("fluage : libellé avec les deux conditions", M.limiteTest(cfgInit, "fluage").libelle.indexOf("0,2 e") > -1, true);
 eq("mobilite : mode changement", M.limiteTest(cfgInit, "mobilite").mode, "changement");
 eq("mobilite : source cite §3.8", M.limiteTest(cfgInit, "mobilite").source.indexOf("3.8") > -1, true);
 eq("config incomplète -> aucune limite (pas de verdict)",
