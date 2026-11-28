@@ -145,7 +145,7 @@
   <button class="btn btn-or" onclick="ouvrirApercu()" data-i18n="btn.apercu">👁 Aperçu du rapport</button>
   <button class="btn btn-vert" onclick="imprimer()" data-i18n="btn.imprimer">🖨 Imprimer / PDF</button>
   <button class="btn btn-bl" onclick="ouvrirAide()">❓ <span data-i18n="btn.aide">Aide</span></button>
-  <button class="btn btn-bl" onclick="chargerExemple()" data-i18n="btn.exemple">📋 Exemple</button>
+  <button class="btn btn-or" onclick="chargerExemple()" data-i18n="btn.exemple" title="Remplit le formulaire vide avec le jeu de données d'essai (ENR/UPCI)">🧪 Test</button>
   <button class="btn btn-bl" onclick="ouvrirDossier()" data-i18n="btn.dossier">🗂 Dossier</button>
   <button class="btn btn-gr" onclick="exporterJSON()" data-i18n="btn.jsonout">⬇ JSON</button>
   <button class="btn btn-gr" onclick="document.getElementById('impJSON').click()" data-i18n="btn.jsonin">⬆ Importer</button>
@@ -212,7 +212,7 @@
       <div class="champ"><label data-i18n="car.e">Échelon e = d [kg]</label><input type="number" data-path="car.e"></div>
       <div class="champ"><label data-i18n="car.d">Échelon réel d [kg]</label><input type="number" data-path="car.d"></div>
       <div class="champ"><label data-i18n="car.classe">Classe d'exactitude</label>
-        <select data-path="car.classe"><option>III</option><option>II</option><option>I</option><option>IIII</option></select></div>
+        <select data-path="car.classe"><option value="">—</option><option>III</option><option>II</option><option>I</option><option>IIII</option></select></div>
       <div class="champ"><label data-i18n="car.nbAppui">Nombre de points d'appui (capteurs)</label><input type="number" data-path="car.nbAppui"></div>
       <div class="champ"><label data-i18n="car.typeInstr">Type d'instrument</label><input data-path="car.typeInstrument"></div>
       <div class="champ"><label data-i18n="car.dim">Dimension du tablier [m]</label><input data-path="car.dim" data-i18n-ph="ph.dim"></div>
@@ -474,6 +474,7 @@
 <div class="actionsmobile">
   <button class="btn btn-or" onclick="ouvrirApercu()" data-i18n="btn.apercu">👁 Aperçu</button>
   <button class="btn btn-vert" onclick="imprimer()" data-i18n="btn.imprimer2">🖨 PDF</button>
+  <button class="btn btn-or" onclick="chargerExemple()" data-i18n="btn.exemple">🧪 Test</button>
   <button class="btn btn-bl" onclick="ouvrirAide()" data-i18n="btn.aide">❓ Aide</button>
 </div>
 
@@ -499,7 +500,7 @@
       <ul>
         <li>Tout est <b>sauvegardé automatiquement</b> dans votre appareil (aucune donnée n'est envoyée sur Internet).</li>
         <li><b>⬇ JSON</b> : exportez vos données pour les archiver ; <b>⬆ Importer</b> pour les restaurer sur un autre appareil.</li>
-        <li><b>📋 Exemple</b> : charge un rapport complet type (ENR/UPCI) pour comprendre la saisie ; <b>↺ Réinitialiser</b> repart d'une fiche vide.</li>
+        <li>L'application démarre sur un <b>formulaire vide</b> : saisissez vos propres données.</li><li><b>🧪 Test</b> : remplit le formulaire avec un rapport complet type (ENR/UPCI) pour comprendre la saisie ; <b>↺ Réinitialiser</b> repart d'une fiche vide.</li>
       </ul>
       <h3>📱 Installation sur téléphone (Android / iPhone)</h3>
       <ul>
@@ -524,7 +525,7 @@
       <ul>
         <li>كل شيء <b>يُحفظ تلقائيًا</b> في جهازك (لا تُرسل أي بيانات إلى الإنترنت).</li>
         <li><b>⬇ JSON</b> : صدّر بياناتك للأرشفة؛ <b>⬆ استيراد</b> لاسترجاعها على جهاز آخر.</li>
-        <li><b>📋 مثال</b> : يحمّل تقريرًا كاملًا نموذجيًا لفهم طريقة الإدخال؛ <b>↺ إعادة تعيين</b> يبدأ من ورقة فارغة.</li>
+        <li>يبدأ التطبيق بـ<b>استمارة فارغة</b> : أدخل بياناتك الخاصة.</li><li><b>🧪 اختبار</b> : يملأ الاستمارة بتقرير كامل نموذجي (ENR/UPCI) لفهم طريقة الإدخال؛ <b>↺ إعادة تعيين</b> يعيد البدء من ورقة فارغة.</li>
       </ul>
       <h3>📱 التثبيت على الهاتف (أندرويد / آيفون)</h3>
       <ul>
@@ -563,7 +564,7 @@ fr:{
 "app.title":"Rapport d'Essais — Approbation Provisoire de Modèle",
 "app.sous":"Instrument de Pesage à Fonctionnement Non Automatique (Pont-Bascule électronique) — Calculs automatiques & PDF",
 "btn.apercu":"👁 Aperçu du rapport","btn.imprimer":"🖨 Imprimer / PDF","btn.imprimer2":"🖨 PDF",
-"btn.aide":"Aide","btn.exemple":"📋 Exemple","btn.jsonout":"⬇ JSON","btn.jsonin":"⬆ Importer","btn.reset":"↺ Réinitialiser",
+"btn.aide":"Aide","btn.exemple":"🧪 Test","btn.jsonout":"⬇ JSON","btn.jsonin":"⬆ Importer","btn.reset":"↺ Réinitialiser",
 "nav.id":"Identification","nav.gen":"Informations générales","nav.car":"Caractéristiques métrologiques","nav.ind":"Indicateur de charge",
 "nav.cap":"Capteurs de charge","nav.bj":"Boîte de jonction","nav.photos":"Photos & logo","nav.essais":"Essais",
 "nav.e0":"Erreur E₀ à vide","nav.tares":"a) Détermination des tares","nav.exact":"1) Performance de pesage",
@@ -651,7 +652,7 @@ ar:{
 "app.title":"تقرير التجارب — الاعتماد المؤقت للطراز",
 "app.sous":"جهاز وزن ذو تشغيل غير آلي (ميزان جسر إلكتروني) — حسابات آلية وإخراج PDF",
 "btn.apercu":"👁 معاينة التقرير","btn.imprimer":"🖨 طباعة / PDF","btn.imprimer2":"🖨 PDF",
-"btn.aide":"مساعدة","btn.exemple":"📋 مثال","btn.jsonout":"⬇ تصدير JSON","btn.jsonin":"⬆ استيراد","btn.reset":"↺ إعادة تعيين",
+"btn.aide":"مساعدة","btn.exemple":"🧪 اختبار","btn.jsonout":"⬇ تصدير JSON","btn.jsonin":"⬆ استيراد","btn.reset":"↺ إعادة تعيين",
 "nav.id":"التعريف","nav.gen":"معلومات عامة","nav.car":"الخصائص المترولوجية","nav.ind":"شاشة العرض",
 "nav.cap":"كباشير الحمل","nav.bj":"صندوق التوصيل","nav.photos":"الصور والشعار","nav.essais":"التجارب",
 "nav.e0":"الخطأ E₀ قرب الصفر","nav.tares":"أ) تحديد الأوزان المرجعية","nav.exact":"1) أداء الوزن (الدقة)",
@@ -757,17 +758,17 @@ const $$ = s => document.querySelectorAll(s);
 function defaut(){
   return {
     gen:{wilaya:"", lieu:"", marque:"", demandeur:"", adrDG:"", adrUnite:"", titreInstrument:"",
-      faitA:"", dateRapport:"", p1nom:"", p1role:"Inspecteur", p2nom:"", p2role:"Inspecteur", p3nom:"", p3role:"Contrôleur Principal"},
-    car:{max:100000, min:1000, e:50, d:50, classe:"III", nbAppui:6, dim:"", categorie:"IPFNA", typeInstrument:"IPFNA",
-      scellement:"Scellement électronique", designation:"", temp:"-10 °C / +40 °C", ip:"IP65"},
+      faitA:"", dateRapport:"", p1nom:"", p1role:"", p2nom:"", p2role:"", p3nom:"", p3role:""},
+    car:{max:"", min:"", e:"", d:"", classe:"", nbAppui:"", dim:"", categorie:"", typeInstrument:"",
+      scellement:"", designation:"", temp:"", ip:""},
     verif:{type:"initiale", ref:"oiml_r76_2006"},
     operateur:"", audit:[], cfgModifieLe:"",
     ind:{marque:"", type:"", fabricant:"", serie:""},
-    cap:{marque:"", modele:"", classe:"C3", emax:40, emin:0, elim:60, sensib:"2 mV/V", tension:"5 V",
-      zin:"700 ± 20% Ohms", zout:"706 ± 3.5% Ohms", series:"", fabricant:"HBM - Allemagne"},
+    cap:{marque:"", modele:"", classe:"", emax:"", emin:"", elim:"", sensib:"", tension:"",
+      zin:"", zout:"", series:"", fabricant:""},
     bj:{marque:"", type:"", conf:""},
     photos:{},
-    e0:{I:500, L:500, dL:25},
+    e0:{I:"", L:"", dL:""},
     tares:[], exact:[], exc:{L:"", rows:[]},
     mob:[], fid1:[], fid2:[], flu:[],
     moyens:[],
@@ -786,14 +787,18 @@ function exemple(){
     adrUnite:"14, Rue Sidi Ferruch — Plateau — ORAN",
     titreInstrument:"PONT-BASCULE ÉLECTRONIQUE 18 x 4m",
     faitA:"Skikda", dateRapport:"2026-05-21",
-    p1nom:"Qamareddine DERBAL", p2nom:"Moussa RAIS", p3nom:"Rabah MEDHOUCHE"
+    p1nom:"Qamareddine DERBAL", p1role:"Inspecteur", p2nom:"Moussa RAIS", p2role:"Inspecteur",
+    p3nom:"Rabah MEDHOUCHE", p3role:"Contrôleur Principal"
   });
   Object.assign(X.car,{max:100000, min:1000, e:50, d:50, classe:"III", nbAppui:6, dim:"18 x 4",
-    designation:"PONT-BASCULE ÉLECTRONIQUE ENR/UPCI – ORION PLUS 18×4 m"});
+    categorie:"IPFNA", typeInstrument:"IPFNA", scellement:"Scellement électronique",
+    designation:"PONT-BASCULE ÉLECTRONIQUE ENR/UPCI – ORION PLUS 18×4 m",
+    temp:"-10 °C / +40 °C", ip:"IP65"});
   X.operateur = "Inspecteur OAM — Skikda";
   Object.assign(X.ind,{marque:"EPELSA", type:"ORION PLUS", fabricant:"EPELSA - FRANCE", serie:"7138774"});
   Object.assign(X.cap,{marque:"HBM", modele:"C16A", classe:"C3", emax:40, emin:0, elim:60,
-    series:"3429485. 3429496. 3429489. 3429486. 3429118. 3429512."});
+    sensib:"2 mV/V", tension:"5 V", zin:"700 ± 20% Ohms", zout:"706 ± 3.5% Ohms",
+    series:"3429485. 3429496. 3429489. 3429486. 3429118. 3429512.", fabricant:"HBM - Allemagne"});
   Object.assign(X.bj,{marque:"HBM", type:"VKK 2R-8", conf:"8E/1S (huit entrées / une sortie)"});
   X.e0 = {I:500, L:500, dL:25};
   X.tares = [
@@ -863,7 +868,7 @@ function exemple(){
 }
 
 let S;
-try{ S = JSON.parse(localStorage.getItem(CLE)) || exemple(); if(!S.verdicts) S.verdicts = defaut().verdicts; }
+try{ S = JSON.parse(localStorage.getItem(CLE)) || defaut(); if(!S.verdicts) S.verdicts = defaut().verdicts; }
 catch(e){ S = exemple(); }
 (function migrer(){
   const d = defaut();

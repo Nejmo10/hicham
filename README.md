@@ -8,7 +8,8 @@ Ouvrir [`index.html`](index.html) dans un navigateur : saisir les données de l'
 
 - Interface bilingue **Français / العربية** (bouton 🌐 en haut).
 - Page **❓ Aide** intégrée expliquant le fonctionnement pas à pas.
-- Bouton **📋 Exemple** : jeu de données complet type ENR/UPCI.
+- **Démarre sur un formulaire vide** : saisissez vos propres données.
+- Bouton **🧪 Test** : remplit le formulaire avec le jeu de données complet type ENR/UPCI.
 - Export / import des données en **JSON**.
 - Le rapport généré reste entièrement en français (document officiel).
 
