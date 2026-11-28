@@ -1,0 +1,1841 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b3d6e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Rapport Essais">
+<title>Rapport d'Essais — Approbation de Modèle (Pont-Bascule)</title>
+<style>
+  :root{
+    --bleu:#0b3d6e; --bleu2:#1259a0; --or:#c8962e; --fond:#eef2f7;
+    --carte:#ffffff; --bord:#d7dee8; --ok:#1c7c3c; --ko:#b02a2a; --calc:#eaf3ff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Segoe UI',Arial,sans-serif;background:var(--fond);color:#1d2733;font-size:14px}
+  header.app{background:linear-gradient(90deg,var(--bleu),var(--bleu2));color:#fff;padding:12px 18px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:sticky;top:0;z-index:30;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+  header.app h1{font-size:16px;margin:0;font-weight:600;flex:1;min-width:240px}
+  header.app .sous{font-size:11px;opacity:.85;font-weight:400}
+  .btn{border:0;border-radius:7px;padding:8px 13px;font-size:13px;font-weight:600;cursor:pointer;transition:.15s}
+  .btn:active{transform:scale(.97)}
+  .btn-or{background:var(--or);color:#fff}
+  .btn-bl{background:#fff;color:var(--bleu)}
+  .btn-vert{background:var(--ok);color:#fff}
+  .btn-gr{background:#3f4b5a;color:#fff}
+  .btn-lang{background:#fff;color:var(--bleu);border:2px solid var(--or)}
+  .btn-rouge{background:var(--ko);color:#fff}
+  .btn:hover{filter:brightness(1.1)}
+  .layout{display:flex;gap:0;align-items:flex-start}
+  nav{width:225px;position:sticky;top:64px;max-height:calc(100vh - 70px);overflow:auto;padding:14px 8px}
+  nav a{display:block;padding:8px 12px;margin:3px 0;border-radius:7px;color:#2b3a4d;text-decoration:none;font-size:12.5px;font-weight:600}
+  nav a:hover{background:#dde7f2;color:var(--bleu)}
+  nav .grp{font-size:10.5px;text-transform:uppercase;letter-spacing:.6px;color:#7b8794;margin:12px 8px 4px;font-weight:700}
+  main{flex:1;padding:16px 18px 90px;min-width:0;max-width:980px}
+  section.carte{background:var(--carte);border:1px solid var(--bord);border-radius:12px;padding:16px 18px;margin-bottom:18px;box-shadow:0 1px 4px rgba(20,40,70,.06)}
+  section.carte h2{margin:0 0 4px;font-size:15.5px;color:var(--bleu);border-bottom:2px solid var(--or);padding-bottom:6px}
+  section.carte p.aide{margin:6px 0 12px;font-size:12px;color:#5c6b7c}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px 14px}
+  .champ label{display:block;font-size:11px;font-weight:700;color:#41546b;margin-bottom:3px;text-transform:uppercase;letter-spacing:.3px}
+  .champ input,.champ select,.champ textarea{width:100%;padding:8px 9px;border:1px solid #b9c5d4;border-radius:6px;font-size:15px;background:#fbfdff}
+  .champ input:focus,.champ select:focus{outline:2px solid #9cc3ee;border-color:var(--bleu2)}
+  .pleine{grid-column:1/-1}
+  .formule{background:#0e2f52;color:#d9e8fa;border-radius:8px;padding:10px 14px;font-family:'Cambria Math',Georgia,serif;font-size:13.5px;margin:10px 0;line-height:1.7}
+  .formule b{color:#ffd479}
+  .tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:10px 0}
+  table.edt{width:100%;border-collapse:collapse;font-size:12.5px;white-space:nowrap}
+  table.edt th{background:var(--bleu);color:#fff;padding:6px 5px;font-size:11px;font-weight:600;border:1px solid #0a3258;white-space:nowrap;vertical-align:middle}
+  table.edt td{border:1px solid #c3cedb;padding:2px;text-align:center;vertical-align:middle}
+  table.edt.flow{white-space:normal}
+  table.edt.flow td,table.edt.flow th{word-break:break-word;text-align:left}
+  table.edt.flow td:first-child{white-space:nowrap;text-align:center}
+  #tabAudit td{max-width:240px;word-break:break-word}
+  #tabAudit td:first-child{white-space:nowrap}
+  table.edt td input{width:100%;min-width:70px;border:0;background:transparent;text-align:center;font-size:14px;padding:6px 2px}
+  table.edt td input:focus{background:#fff8e1;outline:1px solid var(--or)}
+  table.edt td.calc{background:var(--calc);font-weight:700;color:var(--bleu);min-width:52px}
+  table.edt td.calc.hors{color:var(--ko);background:#fdecec}
+  table.edt td.suppr{background:#fff;width:30px}
+  table.edt button.del{border:0;background:none;color:var(--ko);font-size:16px;cursor:pointer;font-weight:700;padding:4px 8px}
+  .barre{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
+  .verdict{padding:6px 14px;border-radius:20px;font-weight:700;font-size:12.5px;display:inline-block}
+  .v-ok{background:#dcf3e3;color:var(--ok)} .v-ko{background:#fbe0e0;color:var(--ko)} .v-inc{background:#e8ecf1;color:#55636f}
+  #cfgEtat{display:none;background:#fbe0e0;color:var(--ko);border:1px solid #e4a5a5;border-radius:8px;padding:10px 14px;font-size:12.5px;font-weight:600;margin:8px 0 12px}
+  table.edt td.g{font-size:10.5px;color:#63748a}
+  .mini{font-size:11px;color:#63748a}
+  /* ---- Dossier (archives) ---- */
+  #dossierModal{display:none;position:fixed;inset:0;z-index:70;background:rgba(10,25,45,.55);overflow:auto;padding:20px 10px}
+  body.dossier #dossierModal{display:block}
+  /* ---- Apercu plein ecran ---- */
+  #barreApercu{display:none;position:fixed;top:0;left:0;right:0;z-index:60;background:#12263d;color:#fff;padding:8px 16px;gap:10px;align-items:center}
+  body.apercu #barreApercu{display:flex}
+  body.apercu #app{display:none}
+  body.apercu #rapport{display:block;position:fixed;inset:44px 0 0 0;overflow:auto;background:#5a6570;padding:16px 0 60px;z-index:50}
+  body.apercu #rapport .page{zoom:.72;margin:0 auto 14px}
+  /* ---- Aide ---- */
+  #aideModal{display:none;position:fixed;inset:0;z-index:70;background:rgba(10,25,45,.55);overflow:auto;padding:20px 10px}
+  body.aide #aideModal{display:block}
+  .aide-contenu{max-width:860px;margin:0 auto;background:#fff;border-radius:14px;padding:22px 26px 30px;box-shadow:0 10px 40px rgba(0,0,0,.35)}
+  .aide-contenu h2{color:var(--bleu);margin-top:0;border-bottom:2px solid var(--or);padding-bottom:8px}
+  .aide-contenu h3{color:var(--bleu2);margin:18px 0 6px}
+  .aide-contenu ol li,.aide-contenu ul li{margin:6px 0;line-height:1.6}
+  .aide-contenu code{background:#eef3f9;border-radius:4px;padding:1px 6px;font-size:12.5px}
+  .aide-etape{display:flex;gap:12px;margin:10px 0;align-items:flex-start}
+  .aide-num{background:var(--bleu);color:#fff;min-width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+  .aide-fermer{float:right;font-size:22px;background:none;border:0;cursor:pointer;color:var(--ko);font-weight:700}
+  /* ================= RAPPORT (impression) ================= */
+  #rapport{display:none;direction:ltr;text-align:left}
+  .page{width:210mm;min-height:297mm;background:#fff;margin:0 auto;padding:13mm 15mm 18mm;position:relative;font-family:'Times New Roman',Times,serif;color:#000;page-break-after:always;box-shadow:0 0 6px rgba(0,0,0,.4)}
+  .page:last-child{page-break-after:auto}
+  .pied{position:absolute;bottom:7mm;right:15mm;font-size:11px;font-family:'Times New Roman',serif}
+  .entete-rp{display:flex;justify-content:space-between;align-items:flex-start;border-bottom:2px solid #000;padding-bottom:3mm;margin-bottom:5mm}
+  .entete-rp .ar{font-size:12.5px;font-weight:700;text-align:right;direction:rtl}
+  .entete-rp .fr{font-size:11.5px;font-weight:700;line-height:1.45}
+  .logo-rp{width:23mm;height:23mm;object-fit:contain}
+  .cadre-logo{width:23mm;height:23mm;border:1px solid #999;display:flex;align-items:center;justify-content:center;font-size:8px;color:#999;text-align:center}
+  h1.titre-rp{text-align:center;font-size:17px;letter-spacing:.5px;margin:6mm 0 2mm;font-weight:700}
+  .sous-titre-rp{text-align:center;font-size:14px;font-weight:700;margin-bottom:5mm}
+  .ligne-centre{text-align:center;font-size:13px;margin:3mm 0}
+  .bloc-rp{margin:4mm 0;font-size:12.5px;line-height:1.55}
+  .bloc-rp h3{font-size:13px;margin:4mm 0 1.5mm;text-decoration:underline}
+  .bloc-rp ul{margin:1mm 0 2mm 6mm;padding-left:5mm}
+  .bloc-rp li{margin:1mm 0}
+  table.rpt{width:100%;border-collapse:collapse;font-size:10.5px;margin:2.5mm 0}
+  table.rpt th,table.rpt td{border:1px solid #000;padding:1.6mm 1mm;text-align:center}
+  table.rpt th{background:#e8e8e8;font-weight:700}
+  table.rpt td.g{text-align:left}
+  .figs{display:flex;gap:6mm;justify-content:center;margin:3mm 0;flex-wrap:wrap}
+  .fig{text-align:center}
+  .fig img{max-width:52mm;max-height:40mm;border:1px solid #777}
+  .fig .cap{font-size:9.5px;font-style:italic;margin-top:1mm}
+  .positions-g{display:flex;gap:4mm;justify-content:center;margin:2mm 0}
+  .positions-g table{border-collapse:collapse}
+  .positions-g td{width:17mm;height:12mm;border:1.5px solid #000;text-align:center;font-weight:700;font-size:13px}
+  .checkline{font-size:12px;margin:2mm 0}
+  .case{display:inline-block;width:3.6mm;height:3.6mm;border:1.2px solid #000;margin:0 1mm;vertical-align:middle;position:relative}
+  .case.croix::after{content:"✗";position:absolute;top:-2.2mm;left:.2mm;font-size:11px;font-weight:700}
+  .encadre{border:1.5px solid #000;padding:3mm 4mm;margin:3mm 0;font-size:12px;line-height:1.6}
+  @page{size:A4;margin:0}
+  @media print{
+    body{background:#fff}
+    #app,#barreApercu,#aideModal{display:none!important}
+    #rapport{display:block!important;position:static!important}
+    body.apercu #rapport .page{zoom:1}
+    .page{box-shadow:none;margin:0;width:auto;min-height:auto;padding:13mm 15mm 18mm}
+  }
+  @media (max-width:760px){
+    nav{display:none}
+    main{padding:12px 10px}
+    section.carte{padding:14px 12px}
+    header.app{padding:10px 12px}
+    header.app h1{font-size:14px}
+    .btn{padding:7px 10px;font-size:12px}
+  }
+  #pied{text-align:center;padding:18px 10px;margin-top:26px;border-top:1px solid #e2e8f0;color:#64748b;font-size:13px;letter-spacing:.4px}
+  @media print{#pied{border-top-color:#cbd5e1;color:#475569}}
+</style>
+</head>
+<body>
+
+<header class="app" id="appHaut">
+  <h1><span data-i18n="app.title">Rapport d'Essais — Approbation Provisoire de Modèle</span><br><span class="sous" data-i18n="app.sous">Instrument de Pesage à Fonctionnement Non Automatique (Pont-Bascule électronique) — Calculs automatiques &amp; PDF</span></h1>
+  <button class="btn btn-lang" id="btnLangue" onclick="basculerLangue()">🌐 العربية</button>
+  <button class="btn btn-or" onclick="ouvrirApercu()" data-i18n="btn.apercu">👁 Aperçu du rapport</button>
+  <button class="btn btn-vert" onclick="imprimer()" data-i18n="btn.imprimer">🖨 Imprimer / PDF</button>
+  <button class="btn btn-bl" onclick="ouvrirAide()">❓ <span data-i18n="btn.aide">Aide</span></button>
+  <button class="btn btn-or" onclick="chargerExemple()" data-i18n="btn.exemple" title="Remplit le formulaire vide avec le jeu de données d'essai (ENR/UPCI)">🧪 Test</button>
+  <button class="btn btn-rouge" onclick="reinitialiser()" data-i18n="btn.reset">↺ Réinitialiser</button>
+  <button class="btn btn-bl" onclick="ouvrirDossier()" data-i18n="btn.dossier">🗂 Dossier</button>
+</header>
+
+<div class="layout" id="app">
+  <nav>
+    <div class="grp" data-i18n="nav.id">Identification</div>
+    <a href="#secGen" data-i18n="nav.gen">Informations générales</a>
+    <a href="#secCar" data-i18n="nav.car">Caractéristiques métrologiques</a>
+    <a href="#secInd" data-i18n="nav.ind">Indicateur de charge</a>
+    <a href="#secCap" data-i18n="nav.cap">Capteurs de charge</a>
+    <a href="#secBj" data-i18n="nav.bj">Boîte de jonction</a>
+    <a href="#secPhotos" data-i18n="nav.photos">Photos &amp; logo</a>
+    <div class="grp" data-i18n="nav.essais">Essais</div>
+    <a href="#secE0" data-i18n="nav.e0">Erreur E₀ à vide</a>
+    <a href="#secTares" data-i18n="nav.tares">a) Détermination des tares</a>
+    <a href="#secExact" data-i18n="nav.exact">1) Performance de pesage</a>
+    <a href="#secExc" data-i18n="nav.exc">2) Excentration de charge</a>
+    <a href="#secMob" data-i18n="nav.mob">3) Mobilité</a>
+    <a href="#secFid" data-i18n="nav.fid">4) Fidélité</a>
+    <a href="#secFlu" data-i18n="nav.flu">5) Fluage</a>
+    <a href="#secMoy" data-i18n="nav.moy">Moyens d'essais</a>
+    <div class="grp" data-i18n="nav.rap">Rapport</div>
+    <a href="#secConc" data-i18n="nav.conc">Conclusion &amp; références</a>
+    <div class="grp" data-i18n="nav.meth">Méthode</div>
+    <a href="#secCalc" data-i18n="nav.calc">Formules &amp; EMT</a>
+    <div class="grp" data-i18n="nav.metro">Métrologie</div>
+    <a href="#secCfg" data-i18n="nav.cfg">Configuration métrologique</a>
+    <a href="#secAudit" data-i18n="nav.audit">Journal d'audit</a>
+  </nav>
+
+  <main>
+
+  <section class="carte" id="secGen">
+    <h2 data-i18n="sec.gen.h">Informations générales</h2>
+    <p class="aide" data-i18n="sec.gen.aide">Ces informations apparaissent sur la page de garde, l'identification technique et la conclusion du rapport.</p>
+    <div class="grid">
+      <div class="champ"><label data-i18n="gen.wilaya">Annexe de la Wilaya</label><input data-path="gen.wilaya" placeholder="SKIKDA" data-i18n-ph="ph.skikda"></div>
+      <div class="champ"><label data-i18n="gen.lieu">Lieu d'installation</label><input data-path="gen.lieu" data-i18n-ph="ph.lieu"></div>
+      <div class="champ"><label data-i18n="gen.marque">Marque de l'instrument</label><input data-path="gen.marque" data-i18n-ph="ph.marque"></div>
+      <div class="champ"><label data-i18n="gen.demandeur">Demandeur</label><input data-path="gen.demandeur" data-i18n-ph="ph.demandeur"></div>
+      <div class="champ pleine"><label data-i18n="gen.adrDG">Direction générale du demandeur (adresse)</label><input data-path="gen.adrDG"></div>
+      <div class="champ pleine"><label data-i18n="gen.adrUnite">Unité (U.P.C.I) — adresse</label><input data-path="gen.adrUnite"></div>
+      <div class="champ"><label data-i18n="gen.titre">Intitulé du rapport (page 1)</label><input data-path="gen.titreInstrument"></div>
+      <div class="champ"><label data-i18n="gen.faitA">Fait à</label><input data-path="gen.faitA" data-i18n-ph="ph.skikda"></div>
+      <div class="champ"><label data-i18n="gen.date">Date du rapport</label><input type="date" data-path="gen.dateRapport"></div>
+      <div class="champ"><label data-i18n="gen.p1nom">Agent 1 — Nom</label><input data-path="gen.p1nom"></div>
+      <div class="champ"><label data-i18n="gen.p1role">Agent 1 — Fonction</label><input data-path="gen.p1role"></div>
+      <div class="champ"><label data-i18n="gen.p2nom">Agent 2 — Nom</label><input data-path="gen.p2nom"></div>
+      <div class="champ"><label data-i18n="gen.p2role">Agent 2 — Fonction</label><input data-path="gen.p2role"></div>
+      <div class="champ"><label data-i18n="gen.p3nom">Agent 3 — Nom</label><input data-path="gen.p3nom"></div>
+      <div class="champ"><label data-i18n="gen.p3role">Agent 3 — Fonction</label><input data-path="gen.p3role"></div>
+    </div>
+  </section>
+
+  <section class="carte" id="secCar">
+    <h2 data-i18n="sec.car.h">Caractéristiques métrologiques de l'instrument</h2>
+    <div class="grid">
+      <div class="champ"><label data-i18n="car.max">Portée maximale Max [kg]</label><input type="number" data-path="car.max"></div>
+      <div class="champ"><label data-i18n="car.min">Portée minimale Min [kg]</label><input type="number" data-path="car.min"></div>
+      <div class="champ"><label data-i18n="car.e">Échelon e = d [kg]</label><input type="number" data-path="car.e"></div>
+      <div class="champ"><label data-i18n="car.d">Échelon réel d [kg]</label><input type="number" data-path="car.d"></div>
+      <div class="champ"><label data-i18n="car.classe">Classe d'exactitude</label>
+        <select data-path="car.classe"><option value="">—</option><option>III</option><option>II</option><option>I</option><option>IIII</option></select></div>
+      <div class="champ"><label data-i18n="car.nbAppui">Nombre de points d'appui (capteurs)</label><input type="number" data-path="car.nbAppui"></div>
+      <div class="champ"><label data-i18n="car.typeInstr">Type d'instrument</label><input data-path="car.typeInstrument"></div>
+      <div class="champ"><label data-i18n="car.dim">Dimension du tablier [m]</label><input data-path="car.dim" data-i18n-ph="ph.dim"></div>
+      <div class="champ"><label data-i18n="car.categorie">Catégorie</label><input data-path="car.categorie"></div>
+      <div class="champ"><label data-i18n="car.scellement">Scellement</label><input data-path="car.scellement"></div>
+      <div class="champ pleine"><label data-i18n="car.designation">Désignation complète (annexe du rapport)</label><input data-path="car.designation"></div>
+      <div class="champ"><label data-i18n="car.temp">Température de fonctionnement</label><input data-path="car.temp"></div>
+    </div>
+    <div id="cfgEtat"></div>
+    <div class="grid">
+      <div class="champ"><label data-i18n="car.verif.type">Type de vérification</label>
+        <select data-path="verif.type">
+          <option value="initiale" data-i18n="verif.initiale">Vérification initiale</option>
+          <option value="service" data-i18n="verif.service">Vérification en service (subsequent)</option>
+        </select></div>
+      <div class="champ"><label data-i18n="car.verif.ref">Référence réglementaire applicable</label>
+        <select data-path="verif.ref">
+          <option value="oiml_r76_2006" data-i18n="ref.oiml">OIML R 76-1:2006 / R 76-2:2006</option>
+        </select></div>
+      <div class="champ"><label data-i18n="cfg.operateur">Opérateur / utilisateur</label><input data-path="operateur"></div>
+    </div>
+    <div class="formule" id="fPortee"></div>
+  </section>
+
+  <section class="carte" id="secInd">
+    <h2 data-i18n="sec.ind.h">Indicateur de charge</h2>
+    <div class="grid">
+      <div class="champ"><label data-i18n="chp.marque">Marque</label><input data-path="ind.marque"></div>
+      <div class="champ"><label data-i18n="chp.type">Type / Modèle</label><input data-path="ind.type"></div>
+      <div class="champ"><label data-i18n="chp.fab">Fabricant</label><input data-path="ind.fabricant"></div>
+      <div class="champ"><label data-i18n="chp.serie">N° de série</label><input data-path="ind.serie"></div>
+    </div>
+  </section>
+
+  <section class="carte" id="secCap">
+    <h2 data-i18n="sec.cap.h">Capteurs de charge</h2>
+    <div class="grid">
+      <div class="champ"><label data-i18n="chp.marque">Marque</label><input data-path="cap.marque"></div>
+      <div class="champ"><label data-i18n="cap.modele">Modèle</label><input data-path="cap.modele"></div>
+      <div class="champ"><label data-i18n="car.classe">Classe d'exactitude</label><input data-path="cap.classe"></div>
+      <div class="champ"><label data-i18n="cap.emax">E max [t]</label><input type="number" data-path="cap.emax"></div>
+      <div class="champ"><label data-i18n="cap.emin">E min [t]</label><input type="number" data-path="cap.emin"></div>
+      <div class="champ"><label data-i18n="cap.elim">E lim [t]</label><input type="number" data-path="cap.elim"></div>
+      <div class="champ"><label data-i18n="cap.sensib">Sensibilité nominale</label><input data-path="cap.sensib"></div>
+      <div class="champ"><label data-i18n="cap.tension">Tension d'alimentation de référence</label><input data-path="cap.tension"></div>
+      <div class="champ"><label data-i18n="cap.zin">Impédance d'entrée</label><input data-path="cap.zin"></div>
+      <div class="champ"><label data-i18n="cap.zout">Impédance de sortie</label><input data-path="cap.zout"></div>
+      <div class="champ pleine"><label data-i18n="cap.series">N° de série des capteurs</label><input data-path="cap.series"></div>
+      <div class="champ"><label data-i18n="chp.fab">Fabricant</label><input data-path="cap.fabricant"></div>
+    </div>
+  </section>
+
+  <section class="carte" id="secBj">
+    <h2 data-i18n="sec.bj.h">Boîte de jonction</h2>
+    <div class="grid">
+      <div class="champ"><label data-i18n="chp.marque">Marque</label><input data-path="bj.marque"></div>
+      <div class="champ"><label data-i18n="bj.type">Modèle / Type</label><input data-path="bj.type"></div>
+      <div class="champ"><label data-i18n="car.ip">Degré de protection</label><input data-path="car.ip" data-i18n-ph="ph.ip"></div>
+      <div class="champ"><label data-i18n="bj.conf">Configuration (entrées/sortie)</label><input data-path="bj.conf" data-i18n-ph="ph.conf"></div>
+    </div>
+  </section>
+
+  <section class="carte" id="secPhotos">
+    <h2 data-i18n="sec.photos.h">Photos &amp; logo (insérés dans le PDF)</h2>
+    <p class="aide" data-i18n="sec.photos.aide">Choisissez des images (logo de l'Office, indicateur, plaque signalétique, capteur, tablier, boîte de jonction). Elles sont redimensionnées automatiquement et intégrées au rapport.</p>
+    <div class="grid">
+      <div class="champ"><label data-i18n="ph.logo">Logo (en-tête)</label><input type="file" accept="image/*" data-photo="logo"></div>
+      <div class="champ"><label data-i18n="ph.ind">Photo : Indicateur de charge</label><input type="file" accept="image/*" data-photo="ind"></div>
+      <div class="champ"><label data-i18n="ph.plaque">Photo : Plaque signalétique</label><input type="file" accept="image/*" data-photo="plaque"></div>
+      <div class="champ"><label data-i18n="ph.cap">Photo : Capteur de charge</label><input type="file" accept="image/*" data-photo="cap"></div>
+      <div class="champ"><label data-i18n="ph.tablier">Photo : Dimension du tablier</label><input type="file" accept="image/*" data-photo="tablier"></div>
+      <div class="champ"><label data-i18n="ph.bj">Photo : Boîte de jonction scellée</label><input type="file" accept="image/*" data-photo="bj"></div>
+    </div>
+    <div id="apPhotos" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"></div>
+  </section>
+
+  <section class="carte" id="secE0">
+    <h2 data-i18n="sec.e0.h">Erreur E₀ à une charge proche de zéro (10 e)</h2>
+    <div class="formule">E₀ = I₀ − L₀ + <b>½ e</b> − ΔL₀ &nbsp;&nbsp;<span data-i18n="e0.avec">avec</span>&nbsp; 10 e = <b id="f10e"></b> kg</div>
+    <div class="grid">
+      <div class="champ"><label data-i18n="e0.I">I₀ — Indication [kg]</label><input type="number" data-path="e0.I"></div>
+      <div class="champ"><label data-i18n="e0.L">L₀ — Charge exacte [kg]</label><input type="number" data-path="e0.L"></div>
+      <div class="champ"><label data-i18n="e0.dL">ΔL₀ — Charge additionnelle [kg]</label><input type="number" data-path="e0.dL"></div>
+      <div class="champ"><label data-i18n="e0.res">E₀ calculé [kg]</label><input class="res-e0" readonly style="background:var(--calc);font-weight:700;color:var(--bleu)"></div>
+    </div>
+  </section>
+
+  <section class="carte" id="secTares">
+    <h2 data-i18n="sec.tares.h">a) Détermination des tares</h2>
+    <p class="aide" data-i18n="sec.tares.aide">Charge réelle = Indication + ½ e − ΔL. Ajoutez une ligne par moyen de chargement (masses étalon, chariot élévateur, masse de substitution…).</p>
+    <div class="formule"><span data-i18n="tares.formule">Charge réelle = I +</span> <b>½ e</b> <span data-i18n="tares.moins">− ΔL</span></div>
+    <table class="edt" id="tabTares">
+      <thead><tr><th style="width:32%" data-i18n="th.tares.des">LES TARES</th><th data-i18n="th.tares.I">INDUCTION I [kg]</th><th data-i18n="th.tares.dL">ΔL [kg]</th><th data-i18n="th.tares.reel">LA CHARGE RÉELLE [kg]</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="barre"><button class="btn btn-bl" onclick="ajoutLigne('tares')" data-i18n="btn.addTare">➕ Ajouter une tare</button></div>
+  </section>
+
+  <section class="carte" id="secExact">
+    <h2 data-i18n="sec.exact.h">1) Essai de performance de pesage (exactitude)</h2>
+    <div class="formule">E = I − L + <b>½ e</b> − ΔL &nbsp;•&nbsp; Ec = E − E₀ &nbsp;•&nbsp; <span data-i18n="calc.critere">Critère :</span> |Ec| ≤ EMT (L)</div>
+    <table class="edt" id="tabExact">
+      <thead><tr>
+        <th data-i18n="th.ex.L">Charge L [kg]</th><th data-i18n="th.ex.Id">I [kg] ↓</th><th data-i18n="th.ex.Ic">I [kg] ↑</th>
+        <th data-i18n="th.ex.dLd">ΔL [kg] ↓</th><th data-i18n="th.ex.dLc">ΔL [kg] ↑</th>
+        <th data-i18n="th.ex.Ed">E [kg] ↓</th><th data-i18n="th.ex.Ec">E [kg] ↑</th>
+        <th data-i18n="th.ex.Ecd">Ec [kg] ↓</th><th data-i18n="th.ex.Ecc">Ec [kg] ↑</th>
+        <th data-i18n="th.ex.emt">EMT (±) [kg]</th><th></th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="barre">
+      <button class="btn btn-bl" onclick="ajoutLigne('exact')" data-i18n="btn.addCharge">➕ Ajouter une charge</button>
+      <span class="mini" data-i18n="exact.note">↓ : charges décroissantes · ↑ : charges croissantes</span>
+    </div>
+    <div id="verdictExact"></div>
+  </section>
+
+  <section class="carte" id="secExc">
+    <h2 data-i18n="sec.exc.h">2) Essai d'excentration de charge</h2>
+    <p class="aide" data-i18n="sec.exc.aide">La fraction nécessaire de la portée maximale doit être appliquée à chaque point d'appui (une ligne par capteur).</p>
+    <div class="mini" id="excNote" style="margin:2px 0 8px"></div>
+    <div class="grid">
+      <div class="champ"><label data-i18n="exc.L">Charge appliquée L [kg]</label><input type="number" data-path="exc.L"></div>
+      <div class="champ"><label data-i18n="lbl.verdict">Verdict (auto / forcé)</label>
+        <select data-verdict="excentration">
+          <option value="auto" data-i18n="vd.auto">Automatique</option>
+          <option value="succes" data-i18n="vd.succes">Succès (forcé)</option>
+          <option value="echec" data-i18n="vd.echec">Échec (forcé)</option>
+        </select></div>
+    </div>
+    <table class="edt" id="tabExc">
+      <thead><tr><th data-i18n="th.ex2.pos">Position</th><th data-i18n="th.ex2.I">Indication I [kg]</th><th data-i18n="th.ex2.dL">ΔL [kg]</th><th data-i18n="th.ex2.E">E [kg]</th><th data-i18n="th.ex2.Ec">Ec [kg]</th><th data-i18n="th.ex2.emt">EMT (±) [kg]</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="barre"><button class="btn btn-bl" onclick="ajoutLigne('exc')" data-i18n="btn.addPos">➕ Ajouter une position</button></div>
+    <div id="verdictExc"></div>
+  </section>
+
+  <section class="carte" id="secMob">
+    <h2 data-i18n="sec.mob.h">3) Essai de mobilité</h2>
+    <p class="mini" data-i18n="mob.note">Les colonnes « Charge enlevée / Ajout de 1/10 d / Charge sup. de 1,4 d » sont informatives (données du document original) et n'entrent pas dans le calcul ; vérifiez que « Charge sup. de 1,4 d » correspond bien à 1,4 × d. Le critère réglementaire (OIML R 76-1 §3.8) est le changement d'indication détecté : I₂ − I₁ > 0.</p>
+    <p class="aide" data-i18n="sec.mob.aide">Détection : retrait de charge puis ajout de 1/10 d jusqu'au changement d'indication ; I₂ − I₁ = déplacement détecté.</p>
+    <div class="grid">
+      <div class="champ"><label data-i18n="lbl.verdict">Verdict (auto / forcé)</label>
+        <select data-verdict="mobilite">
+          <option value="auto" data-i18n="vd.auto">Automatique</option>
+          <option value="succes" data-i18n="vd.succes">Succès (forcé)</option>
+          <option value="echec" data-i18n="vd.echec">Échec (forcé)</option>
+        </select></div>
+    </div>
+    <table class="edt" id="tabMob">
+      <thead><tr>
+        <th data-i18n="th.mob.L">Charge [kg]</th><th data-i18n="th.mob.I1">Indication I₁ [kg]</th>
+        <th data-i18n="th.mob.ret">Charge enlevée [kg]</th><th data-i18n="th.mob.aj">Ajout de 1/10 d [kg]</th>
+        <th data-i18n="th.mob.sup">Charge sup. à 1,4 d [kg]</th><th data-i18n="th.mob.I2">Indication I₂ [kg]</th>
+        <th data-i18n="th.mob.diff">I₂ − I₁ [kg]</th><th></th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="barre"><button class="btn btn-bl" onclick="ajoutLigne('mob')" data-i18n="btn.addEssai">➕ Ajouter un essai</button></div>
+    <div id="verdictMob"></div>
+  </section>
+
+  <section class="carte" id="secFid">
+    <h2 data-i18n="sec.fid.h">4) Essai de fidélité (répétabilité)</h2>
+    <div class="formule">P = I + <b>½ e</b> − ΔL &nbsp;•&nbsp; <span data-i18n="calc.critere">Critère :</span> P<sub>max</sub> − P<sub>min</sub> ≤ |EMT|</div>
+    <h3 style="color:var(--bleu);margin:12px 0 4px" data-i18n="fid.a">a) Série de 3 pesées — charge proche de ½ Max</h3>
+    <table class="edt" id="tabFid1"><thead><tr><th data-i18n="th.fid.n">Essai</th><th data-i18n="th.fid.I">Indication I [kg]</th><th data-i18n="th.fid.dL">Charge add. ΔL [kg]</th><th data-i18n="th.fid.P">P [kg]</th><th data-i18n="th.fid.emt">EMT (±) [kg]</th><th></th></tr></thead><tbody></tbody></table>
+    <div id="resFid1" class="mini"></div>
+    <h3 style="color:var(--bleu);margin:12px 0 4px" data-i18n="fid.b">b) Série de 3 pesées — charge proche de Max</h3>
+    <table class="edt" id="tabFid2"><thead><tr><th data-i18n="th.fid.n">Essai</th><th data-i18n="th.fid.I">Indication I [kg]</th><th data-i18n="th.fid.dL">Charge add. ΔL [kg]</th><th data-i18n="th.fid.P">P [kg]</th><th data-i18n="th.fid.emt">EMT (±) [kg]</th><th></th></tr></thead><tbody></tbody></table>
+    <div id="resFid2" class="mini"></div>
+    <div class="barre">
+      <button class="btn btn-bl" onclick="ajoutLigne('fid1')" data-i18n="btn.addSerA">➕ Série a</button>
+      <button class="btn btn-bl" onclick="ajoutLigne('fid2')" data-i18n="btn.addSerB">➕ Série b</button>
+      <span style="flex:1"></span>
+      <div class="champ" style="width:210px"><label data-i18n="lbl.verdict">Verdict (auto / forcé)</label>
+        <select data-verdict="fidelite">
+          <option value="auto" data-i18n="vd.auto">Automatique</option>
+          <option value="succes" data-i18n="vd.succes">Succès (forcé)</option>
+          <option value="echec" data-i18n="vd.echec">Échec (forcé)</option>
+        </select></div>
+    </div>
+    <div id="verdictFid"></div>
+  </section>
+
+  <section class="carte" id="secFlu">
+    <h2 data-i18n="sec.flu.h">5) Essai de fluage</h2>
+    <div class="formule">P = I + <b>½ e</b> − ΔL &nbsp;•&nbsp; ΔP = |P − L| &nbsp;•&nbsp; <span data-i18n="calc.critere">Critère :</span> ΔP ≤ 0,5 e</div>
+    <div class="grid">
+      <div class="champ pleine"><label data-i18n="flu.desc">Description de la charge appliquée</label><input data-path="fluage.description"></div>
+      <div class="champ"><label data-i18n="lbl.verdict">Verdict (auto / forcé)</label>
+        <select data-verdict="fluage">
+          <option value="auto" data-i18n="vd.auto">Automatique</option>
+          <option value="succes" data-i18n="vd.succes">Succès (forcé)</option>
+          <option value="echec" data-i18n="vd.echec">Échec (forcé)</option>
+        </select></div>
+    </div>
+    <table class="edt" id="tabFlu">
+      <thead><tr>
+        <th data-i18n="th.flu.L">Charge [kg]</th><th data-i18n="th.flu.t">Instant de lecture</th>
+        <th data-i18n="th.flu.I">I [kg]</th><th data-i18n="th.flu.dL">ΔL [kg]</th>
+        <th data-i18n="th.flu.P">P [kg]</th><th data-i18n="th.flu.dP">ΔP [kg]</th><th></th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+    <div class="barre"><button class="btn btn-bl" onclick="ajoutLigne('flu')" data-i18n="btn.addLecture">➕ Ajouter une lecture</button></div>
+    <div id="resFlu" class="mini"></div>
+    <div id="verdictFlu"></div>
+  </section>
+
+  <section class="carte" id="secMoy">
+    <h2 data-i18n="sec.moy.h">Moyens d'essais</h2>
+    <p class="aide" data-i18n="sec.moy.aide">Une ligne par moyen (affiché en annexe du rapport).</p>
+    <table class="edt" id="tabMoy"><thead><tr><th style="text-align:left" data-i18n="th.moy">Moyen d'essai (certificats, références…)</th><th></th></tr></thead><tbody></tbody></table>
+    <div class="barre"><button class="btn btn-bl" onclick="ajoutLigne('moy')" data-i18n="btn.addMoy">➕ Ajouter un moyen</button></div>
+  </section>
+
+  <section class="carte" id="secConc">
+    <h2 data-i18n="sec.conc.h">Conclusion &amp; références administratives</h2>
+    <div class="grid">
+      <div class="champ pleine"><label data-i18n="conc.ref1">Réponse du Directeur d'Unité (référence)</label><input data-path="conc.ref1"></div>
+      <div class="champ pleine"><label data-i18n="conc.ref2">Correspondance de l'Office Algérien de Métrologie (référence)</label><input data-path="conc.ref2"></div>
+      <div class="champ pleine"><label data-i18n="conc.ref3">Mission (référence)</label><input data-path="conc.ref3"></div>
+    </div>
+  </section>
+
+  <section class="carte" id="secCalc">
+    <h2 data-i18n="sec.calc.h">Méthode de calcul<span id="calcRef"></span></h2>
+    <div class="formule">
+      E₀ = I₀ − L₀ + ½ e − ΔL₀<br>
+      E = I − L + ½ e − ΔL &nbsp;;&nbsp; Ec = E − E₀<br>
+      P = I + ½ e − ΔL<br>
+      <b data-i18n="calc.emt">EMT (erreurs maximales tolérées)</b> : <span id="calcDyn"></span><br>
+      <span data-i18n="calc.fluage">Fluage : ΔP ≤ 0,5 e après 30 min</span> • <span data-i18n="calc.fidelite">Fidélité : Pmax − Pmin ≤ |EMT|</span>
+    </div>
+    <p class="mini" data-i18n="calc.note">Tous les résultats sont recalculés automatiquement à chaque saisie. Le verdict de chaque essai peut être forcé via la liste « Verdict ». La conformité globale des 5 essais est reportée dans la page « II – Essais effectués » du PDF.</p>
+  </section>
+
+  <section class="carte" id="secCfg">
+    <h2 data-i18n="sec.cfg.h">Configuration métrologique</h2>
+    <p class="aide" data-i18n="sec.cfg.aide">Paramètres techniques et limites légales calculées par le moteur métrologique à partir de la référence réglementaire appliquée.</p>
+    <div id="cfgPage"></div>
+  </section>
+
+  <section class="carte" id="secAudit">
+    <h2 data-i18n="sec.audit.h">Journal d'audit des calculs</h2>
+    <p class="aide" data-i18n="sec.audit.aide">Chaque saisie, résultat calculé, limite utilisée et modification manuelle est enregistrée avec la référence réglementaire et l'utilisateur.</p>
+    <div class="barre"><button class="btn btn-rouge" onclick="viderAudit()" data-i18n="audit.vider">🗑 Vider le journal</button></div>
+    <table class="edt flow" id="tabAudit"><thead><tr>
+      <th data-i18n="audit.date">Date / heure</th><th data-i18n="audit.user">Utilisateur</th>
+      <th data-i18n="audit.type">Type</th><th data-i18n="audit.cible">Champ / essai</th>
+      <th data-i18n="audit.avant">Avant</th><th data-i18n="audit.apres">Après</th>
+      <th data-i18n="audit.ref">Référence</th>
+    </tr></thead><tbody></tbody></table>
+  </section>
+
+  </main>
+</div>
+
+<div id="barreApercu">
+  <b style="flex:1" data-i18n="ap.titre">Aperçu du rapport (8 pages)</b>
+  <button class="btn btn-vert" onclick="imprimer()" data-i18n="btn.imprimer">🖨 Imprimer / Enregistrer en PDF</button>
+  <button class="btn btn-or" onclick="fermerApercu()" data-i18n="ap.fermer">✖ Fermer l'aperçu</button>
+</div>
+
+<div id="aideModal" onclick="if(event.target===this)fermerAide()">
+  <div class="aide-contenu">
+    <button class="aide-fermer" onclick="fermerAide()">✖</button>
+    <div id="aideFr">
+      <h2>❓ Mode d'emploi de l'application</h2>
+      <div class="aide-etape"><div class="aide-num">1</div><div><b>Informations générales :</b> saisissez la wilaya, le lieu d'installation, la marque, le demandeur, les adresses, les agents et la date. Ces éléments alimentent automatiquement la page de garde, l'identification technique et la conclusion du rapport.</div></div>
+      <div class="aide-etape"><div class="aide-num">2</div><div><b>Caractéristiques métrologiques :</b> indiquez Max, Min, e = d, la classe d'exactitude et le nombre de points d'appui. <b>Toutes les EMT sont recalculées automatiquement</b> selon OIML R76 (classe III) : 0,5 e (m ≤ 500 e), 1 e (500 e &lt; m ≤ 2000 e), 1,5 e (m &gt; 2000 e).</div></div>
+      <div class="aide-etape"><div class="aide-num">3</div><div><b>Saisie des essais :</b> entrez uniquement vos lectures (I et ΔL) dans les tableaux ; le programme calcule seul E = I − L + ½e − ΔL, Ec = E − E₀, la charge réelle des tares, P des pesées, I₂ − I₁ et ΔP du fluage. Les cellules bleues sont des résultats, les cellules dépassant l'EMT apparaissent en rouge.</div></div>
+      <div class="aide-etape"><div class="aide-num">4</div><div><b>Verdicts :</b> chaque essai reçoit un verdict ✔ Succès / ✖ Échec automatique (|Ec| ≤ EMT, Pmax − Pmin ≤ |EMT|, ΔP ≤ 0,5 e…). Vous pouvez le forcer via la liste « Verdict ». Le tableau « II – Essais effectués » du PDF se remplit tout seul.</div></div>
+      <div class="aide-etape"><div class="aide-num">5</div><div><b>Génération du PDF :</b> cliquez sur « Aperçu du rapport » pour vérifier, puis sur « Imprimer / PDF » et choisissez « Enregistrer au format PDF » dans la fenêtre d'impression. Le rapport fait 8 pages, identique au modèle officiel (le document reste en français, langue officielle du rapport).</div></div>
+      <div class="aide-etape"><div class="aide-num">6</div><div><b>Photos &amp; logo :</b> dans la section « Photos &amp; logo », ajoutez le logo de l'Office et les photos de l'instrument ; elles sont redimensionnées et insérées aux bons endroits du PDF.</div></div>
+      <div class="aide-etape"><div class="aide-num">7</div><div><b>Configuration métrologique &amp; audit :</b> la section « Configuration métrologique » affiche les données techniques, les EMT calculées par plage de charge et la source réglementaire (OIML R 76) de chaque limite. Le « Journal d'audit » enregistre chaque saisie, résultat, limite utilisée et modification manuelle avec l'utilisateur. Si une donnée obligatoire manque, le message « Configuration métrologique incomplète » s'affiche et aucun verdict de succès n'est émis. « 🗂 Dossier » archive les rapports terminés en copies immuables.</div></div>
+      <h3>💾 Vos données</h3>
+      <ul>
+        <li>Tout est <b>sauvegardé automatiquement</b> dans votre appareil (aucune donnée n'est envoyée sur Internet).</li>
+        <li>L'application démarre sur un <b>formulaire vide</b> : saisissez vos propres données.</li><li><b>🧪 Test</b> : remplit le formulaire avec un rapport complet type (ENR/UPCI) pour comprendre la saisie ; <b>↺ Réinitialiser</b> repart d'une fiche vide.</li>
+      </ul>
+      <h3>📱 Installation sur téléphone (Android / iPhone)</h3>
+      <ul>
+        <li><b>Android (Chrome) :</b> ouvrez l'application hébergée (ex. GitHub Pages) → menu ⋮ → « <b>Installer l'application</b> » ou « Ajouter à l'écran d'accueil ». Une icône est ajoutée comme une vraie application.</li>
+        <li><b>iPhone (Safari) :</b> bouton Partager ⬆ → « <b>Sur l'écran d'accueil</b> ».</li>
+        <li><b>Fonctionne hors ligne :</b> une fois installée, l'application fonctionne sans connexion Internet.</li>
+        <li><b>Pour obtenir un fichier APK :</b> hébergez le dossier (GitHub Pages), puis sur <code>pwabuilder.com</code> collez l'URL et générez le package Android (APK/AAB).</li>
+      </ul>
+      <h3>🖨 Astuce impression sur mobile</h3>
+      <ul><li>Android : menu ⋮ → « Partager… » → « Imprimer » → « Enregistrer au format PDF ». iPhone : Partager ⬆ → Imprimer → pincer l'aperçu pour ouvrir le PDF.</li></ul>
+    </div>
+    <div id="aideAr" dir="rtl" style="display:none;text-align:right;font-family:'Segoe UI',Tahoma,sans-serif">
+      <h2>❓ دليل استخدام التطبيق</h2>
+      <div class="aide-etape"><div class="aide-num">1</div><div><b>معلومات عامة :</b> أدخل الولاية، مكان التركيب، العلامة، طالب الاعتماد، العناوين، الوكلاء والتاريخ. هذه المعلومات تُدرج تلقائيًا في صفحة الغلاف والتعريف التقني وخلاصة التقرير.</div></div>
+      <div class="aide-etape"><div class="aide-num">2</div><div><b>الخصائص المترولوجية :</b> أدخل الحمولة القصوى Max والدنيا Min والتدرج e = d وفئة الدقة وعدد نقاط الاستناد. <b>تُحسب الحدود المسموحة EMT تلقائيًا</b> حسب OIML R76 (الفئة III) : 0,5 e حتى 500 e ، ثم 1 e حتى 2000 e ، ثم 1,5 e فوق ذلك.</div></div>
+      <div class="aide-etape"><div class="aide-num">3</div><div><b>إدخال التجارب :</b> أدخل قراءاتك فقط (I و ΔL) في الجداول؛ البرنامج يحسب وحده E = I − L + ½e − ΔL و Ec = E − E₀ والأوزان الحقيقية وقيم P و I₂ − I₁ و ΔP. الخلايا الزرقاء نتائج محسوبة، وأي نتيجة تتجاوز EMT تظهر باللون الأحمر.</div></div>
+      <div class="aide-etape"><div class="aide-num">4</div><div><b>الحكم على النتائج :</b> يحصل كل اختبار على حكم آلي ✔ ناجح / ✖ فاشل (|Ec| ≤ EMT ، Pmax − Pmin ≤ |EMT| ، ΔP ≤ 0,5 e…) ويمكن إجباره يدويًا من قائمة « Verdict ». جدول « II – Essais effectués » في PDF يُملأ تلقائيًا.</div></div>
+      <div class="aide-etape"><div class="aide-num">5</div><div><b>توليد PDF :</b> اضغط « Aperçu du rapport » للمعاينة ثم « Imprimer / PDF » واختر « Enregistrer au format PDF ». التقرير 8 صفحات مطابق للنموذج الرسمي (يبقى التقرير بالفرنسية لأنها لغة الوثيقة الرسمية).</div></div>
+      <div class="aide-etape"><div class="aide-num">6</div><div><b>الصور والشعار :</b> من قسم « Photos &amp; logo » أضف شعار المكتب وصور الجهاز؛ تُصغَّر وتُدرج في أماكنها الصحيحة في التقرير.</div></div>
+      <div class="aide-etape"><div class="aide-num">7</div><div><b>الإعدادات المترولوجية والتدقيق :</b> قسم « Configuration métrologique » يعرض المعطيات التقنية وحدود EMT المحسوبة حسب نطاق الحمل ومصدر كل قاعدة (OIML R 76). وثائق « Journal d'audit » يسجل كل إدخال ونتيجة وحد مستعمل وتعديل يدوي مع اسم المستخدم. إذا انقصت معلومة إجبارية يظهر « Configuration métrologique incomplète » ولا يُصدر أي حكم بالنجاح. « 🗂 الملف » يأرشف التقارير المنجزة كنسخ غير قابل للتعديل.</div></div>
+      <h3>💾 بياناتك</h3>
+      <ul>
+        <li>كل شيء <b>يُحفظ تلقائيًا</b> في جهازك (لا تُرسل أي بيانات إلى الإنترنت).</li>
+        <li>يبدأ التطبيق بـ<b>استمارة فارغة</b> : أدخل بياناتك الخاصة.</li><li><b>🧪 اختبار</b> : يملأ الاستمارة بتقرير كامل نموذجي (ENR/UPCI) لفهم طريقة الإدخال؛ <b>↺ إعادة تعيين</b> يعيد البدء من ورقة فارغة.</li>
+      </ul>
+      <h3>📱 التثبيت على الهاتف (أندرويد / آيفون)</h3>
+      <ul>
+        <li><b>أندرويد (Chrome) :</b> افتح التطبيق المستضاف (مثل GitHub Pages) → القائمة ⋮ → « <b>Installer l'application</b> » أو « إضافة إلى الشاشة الرئيسية ».</li>
+        <li><b>آيفون (Safari) :</b> زر المشاركة ⬆ → « <b>Sur l'écran d'accueil</b> ».</li>
+        <li><b>يعمل بدون إنترنت :</b> بعد التثبيت يعمل التطبيق دون اتصال.</li>
+        <li><b>للحصول على ملف APK :</b> استضف المجلد (GitHub Pages) ثم ادخل إلى <code>pwabuilder.com</code> والصق الرابط لتوليد حزمة أندرويد (APK/AAB).</li>
+      </ul>
+      <h3>🖨 الطباعة من الهاتف</h3>
+      <ul><li>أندرويد : القائمة ⋮ → « مشاركة » → « طباعة » → « حفظ بصيغة PDF ». آيفون : مشاركة ⬆ → طباعة → اضغط بإصبعين على المعاينة لفتح الـ PDF.</li></ul>
+    </div>
+  </div>
+</div>
+
+<div id="dossierModal" onclick="if(event.target===this)fermerDossier()">
+  <div class="aide-contenu">
+    <button class="aide-fermer" onclick="fermerDossier()">✖</button>
+    <h2 data-i18n="dos.h">🗂 Dossier — rapports archivés</h2>
+    <p class="aide" data-i18n="dos.aide">Les rapports archivés sont des copies immuables : toute modification d'un nouveau rapport ou de sa configuration n'affecte jamais les archives.</p>
+    <div class="barre" style="margin-bottom:10px"><button class="btn btn-vert" onclick="archiverRapport()" data-i18n="dos.archiver">💾 Archiver le rapport en cours</button></div>
+    <div id="dosListe"></div>
+  </div>
+</div>
+
+<div id="rapport"></div>
+
+<script>
+/* MOTEUR METROLOGIQUE DYNAMIQUE — version intégrée de moteur-metrologie.js */
+/* =====================================================================
+   MOTEUR MÉTROLOGIQUE DYNAMIQUE — Instruments de pesage à fonctionnement
+   non automatique (IPFNA).
+   Aucune valeur d'EMT n'est codée en dur côté application : toutes les
+   limites proviennent du registre des références réglementaires ci-dessous.
+   Équations conservées (identiques au rapport original OAM) :
+     E0 = I0 − L0 + ½e − ΔL0
+     E  = I − L + ½e − ΔL
+     Ec = E − E0
+     P  = I + ½e − ΔL      (tares réelles, fidélité, fluage)
+     ΔP = |P − L|
+   ===================================================================== */
+(function (global) {
+"use strict";
+
+/* ---------- Registre des références réglementaires ---------- */
+var REFERENCES = {
+  oiml_r76_2006: {
+    id: "oiml_r76_2006",
+    label: "OIML R 76-1:2006 / R 76-2:2006",
+    classes: ["I", "II", "III", "IIII"],
+    /* Bandes d'EMT à la vérification (initiale) : limite supérieure de m
+       en échelons e, puis facteur d'échelon — OIML R 76-1:2006, §3.5.1.2. */
+    bandes: {
+      "I":    [[50000, 0.5], [200000, 1.0], [Infinity, 1.5]],
+      "II":   [[5000, 0.5],  [20000, 1.0],  [Infinity, 1.5]],
+      "III":  [[500, 0.5],   [2000, 1.0],   [Infinity, 1.5]],
+      "IIII": [[50, 0.5],    [200, 1.0],    [Infinity, 1.5]]
+    },
+    sourceMpe: "OIML R 76-1:2006, §3.5.1.2 — EMT à la vérification (initiale), selon la classe et m en e",
+    sourceService: "OIML R 76-1:2006, §3.5.1.3 — EMT en service = 2 × EMT à la vérification initiale",
+    sourceFidelite: "OIML R 76-1:2006, §3.6.1 (répétabilité) — l'étendue des pesées d'une même charge ≤ |EMT| pour cette charge",
+    sourceExcentration: "OIML R 76-1:2006, §3.6.2 — les indications doivent respecter les EMT à la charge réellement appliquée (§3.5.1.2) ; charge de référence de l'essai : Max/3 (§3.6.2.1) ou Max/(n−1) si plus de 4 points d'appui (§3.6.2.2) ; instruments à charge mobile (§3.6.2.4) : conditions particulières",
+    sourceFluage: "OIML R 76-1:2006, §3.9.4.1 — variation |I₃₀ − I₀| ≤ 0,5 e ; essai R 76-2 : |I₃₀ − I₁₅| ≤ 0,2 e entre 15 et 30 min (variations calculées sur les ΔP du tableau, méthode du modèle OAM p.8)",
+    sourceMobilite: "OIML R 76-1:2006, §3.8 (seuil de discrimination) — changement d'indication détecté (essai avec ± 1/10 d et 1,4 d)"
+  }
+};
+
+function reference(id) {
+  return REFERENCES[id || "oiml_r76_2006"] || null;
+}
+
+/* ---------- Configuration ---------- */
+/* cfg attendu : {max, min, e, d, classe, nbAppui, typeInstrument,
+                  typeVerification ("initiale"|"service"), reference} */
+function verifierConfiguration(cfg) {
+  var ref = reference(cfg && cfg.reference);
+  var manquants = [];
+  function manque(champ, cle) { manquants.push({ champ: champ, cle: cle }); }
+  if (!ref) manque("reference", "cfg.mq.ref");
+  else {
+    if (!(cfg.max > 0)) manque("max", "cfg.mq.max");
+    if (!(cfg.min >= 0)) manque("min", "cfg.mq.min");
+    if (!(cfg.e > 0)) manque("e", "cfg.mq.e");
+    if (!(cfg.d > 0)) manque("d", "cfg.mq.d");
+    if (!cfg.classe) manque("classe", "cfg.mq.classe");
+    else if (ref.classes.indexOf(cfg.classe) < 0) manque("classe", "cfg.mq.classeRef");
+    if (cfg.typeVerification !== "initiale" && cfg.typeVerification !== "service")
+      manque("typeVerification", "cfg.mq.verif");
+  }
+  return { complete: manquants.length === 0, manquants: manquants, reference: ref };
+}
+
+/* ---------- EMT dynamique ---------- */
+/* Retourne {valeur, source, type} en kg, ou null si la configuration
+   est incomplète ou la charge inférieure à Min (hors domaine d'EMT). */
+function emtPour(cfg, m) {
+  var etat = verifierConfiguration(cfg);
+  if (!etat.complete) return null;
+  var charge = Math.abs(Number(m) || 0);
+  if (cfg.max > 0 && charge > cfg.max) return null;
+  var bandes = etat.reference.bandes[cfg.classe];
+  var facteur = null;
+  for (var i = 0; i < bandes.length; i++) {
+    if (charge <= bandes[i][0] * cfg.e) { facteur = bandes[i][1]; break; }
+  }
+  if (facteur === null) return null;
+  var sousMin = cfg.min > 0 && charge < cfg.min;
+  var emt1 = facteur * cfg.e;
+  var enService = cfg.typeVerification === "service";
+  var src = enService ? etat.reference.sourceMpe + " + " + etat.reference.sourceService
+                      : etat.reference.sourceMpe;
+  if (sousMin) src += " — pour m < Min : EMT de la première plage (valeur en m = Min)";
+  return {
+    valeur: enService ? 2 * emt1 : emt1,
+    type: enService ? "service" : "initiale",
+    facteur: enService ? facteur * 2 : facteur,
+    sousMin: sousMin,
+    source: src
+  };
+}
+
+/* Plages d'EMT affichables (kg) pour la page de configuration. */
+function plagesEmt(cfg) {
+  var etat = verifierConfiguration(cfg);
+  if (!etat.complete) return [];
+  var bandes = etat.reference.bandes[cfg.classe];
+  var de = cfg.min;
+  var out = [];
+  for (var i = 0; i < bandes.length; i++) {
+    var borne = bandes[i][0] * cfg.e;
+    var a = Math.min(borne, cfg.max);
+    if (de > cfg.max) break;
+    var facteur = bandes[i][1];
+    var emt1 = facteur * cfg.e;
+    var enService = cfg.typeVerification === "service";
+    out.push({
+      de: de, a: a,
+      emt: enService ? 2 * emt1 : emt1,
+      enE: (enService ? "2 × " + facteur + " e" : facteur + " e"),
+      source: enService ? etat.reference.sourceService : etat.reference.sourceMpe
+    });
+    de = borne;
+    if (borne >= cfg.max) break;
+  }
+  return out;
+}
+
+/* ---------- Limites par essai (avec source) ---------- */
+/* essai ∈ exactitude | excentration | fidelite | fluage | mobilite */
+function limiteTest(cfg, essai, m) {
+  if (essai === "fluage") {
+    var etatF = verifierConfiguration(cfg);
+    if (!etatF.complete) return null;
+    return { limite: 0.5 * cfg.e, limite15: 0.2 * cfg.e, source: etatF.reference.sourceFluage,
+             libelle: "ΔP(00→30) ≤ 0,5 e et ΔP(15→30) ≤ 0,2 e" };
+  }
+  if (essai === "mobilite") {
+    var etatM = verifierConfiguration(cfg);
+    if (!etatM.complete) return null;
+    return { mode: "changement", limite: 0, source: etatM.reference.sourceMobilite,
+             libelle: "I₂ − I₁ > 0 (changement détecté)" };
+  }
+  var emt = emtPour(cfg, m);
+  if (!emt) return null;
+  var src = emt.source;
+  if (essai === "fidelite") src = emt.source + " ; " + reference(cfg.reference).sourceFidelite;
+  if (essai === "excentration") src = emt.source + " ; " + reference(cfg.reference).sourceExcentration;
+  return { limite: emt.valeur, source: src, libelle: "|E| ≤ " + emt.valeur + " kg (" + emt.facteur + " e)" };
+}
+
+/* Charge de référence de l'essai d'excentration — OIML R 76-1:2006 :
+   Max/3 (§3.6.2.1) ou Max/(n−1) si la plate-forme a plus de 4 points
+   d'appui (§3.6.2.2). Retourne null si la configuration est incomplète. */
+function chargeExcentration(cfg) {
+  var etat = verifierConfiguration(cfg);
+  if (!etat.complete) return null;
+  var n = Math.abs(Number(cfg.nbAppui) || 0);
+  if (n > 4) return { charge: cfg.max / (n - 1), base: "Max/(n−1)", clause: "§3.6.2.2", n: n };
+  return { charge: cfg.max / 3, base: "Max/3", clause: "§3.6.2.1", n: n };
+}
+
+/* ---------- Évaluation ---------- */
+/* Retourne true / false, ou null si la limite est indisponible
+   (configuration incomplète) : aucun verdict de succès n'est émis. */
+function evaluer(valeur, limite) {
+  if (valeur === null || valeur === undefined || isNaN(valeur)) return null;
+  if (!limite) return null;
+  return Math.abs(valeur) <= limite;
+}
+
+/* ---------- Équations (inchangées — rapport OAM) ---------- */
+function erreurE0(I0, L0, demiE, dL0) {
+  if ([I0, L0, demiE, dL0].some(function (v) { return v === null || isNaN(v); })) return null;
+  return I0 - L0 + demiE - dL0;
+}
+function erreurE(I, L, demiE, dL) {
+  if ([I, L, demiE, dL].some(function (v) { return v === null || isNaN(v); })) return null;
+  return I - L + demiE - dL;
+}
+function erreurCorrigee(E, E0) {
+  if (E === null || isNaN(E) || E0 === null || isNaN(E0)) return null;
+  return E - E0;
+}
+function tareReelle(I, demiE, dL) {
+  if ([I, demiE, dL].some(function (v) { return v === null || isNaN(v); })) return null;
+  return I + demiE - dL;
+}
+function chargeReelleP(I, demiE, dL) { return tareReelle(I, demiE, dL); }
+function variationFluage(P, L) {
+  if (P === null || isNaN(P) || L === null || isNaN(L)) return null;
+  return Math.abs(P - L);
+}
+
+/* ---------- Résumé des règles (page configuration + rapport) ---------- */
+function resumeRegles(cfg) {
+  var etat = verifierConfiguration(cfg);
+  if (!etat.complete) return null;
+  var ref = etat.reference;
+  return {
+    reference: ref.label,
+    typeVerification: cfg.typeVerification,
+    emtRanges: plagesEmt(cfg),
+    sources: {
+      mpe: ref.sourceMpe,
+      service: ref.sourceService,
+      exactitude: ref.sourceMpe,
+      excentration: ref.sourceExcentration,
+      fidelite: ref.sourceFidelite,
+      fluage: ref.sourceFluage,
+      mobilite: ref.sourceMobilite
+    }
+  };
+}
+
+var API = {
+  REFERENCES: REFERENCES,
+  reference: reference,
+  verifierConfiguration: verifierConfiguration,
+  emtPour: emtPour,
+  plagesEmt: plagesEmt,
+  limiteTest: limiteTest,
+  evaluer: evaluer,
+  chargeExcentration: chargeExcentration,
+  erreurE0: erreurE0,
+  erreurE: erreurE,
+  erreurCorrigee: erreurCorrigee,
+  tareReelle: tareReelle,
+  chargeReelleP: chargeReelleP,
+  variationFluage: variationFluage,
+  resumeRegles: resumeRegles
+};
+
+if (typeof module !== "undefined" && module.exports) module.exports = API;
+if (typeof window !== "undefined") window.Metrologie = API;
+global.Metrologie = API;
+})(typeof self !== "undefined" ? self : this);
+
+</script>
+<script>
+"use strict";
+/* ================== TRADUCTIONS ================== */
+const LKEY = "rapportOAM_langue";
+let LANG = "fr";
+try{ LANG = localStorage.getItem(LKEY) || "fr"; }catch(e){}
+const TR = {
+fr:{
+"app.title":"Rapport d'Essais — Approbation Provisoire de Modèle",
+"app.sous":"Instrument de Pesage à Fonctionnement Non Automatique (Pont-Bascule électronique) — Calculs automatiques & PDF",
+"btn.apercu":"👁 Aperçu du rapport","btn.imprimer":"🖨 Imprimer / PDF","btn.imprimer2":"🖨 PDF",
+"btn.aide":"Aide","btn.exemple":"🧪 Test","btn.reset":"↺ Réinitialiser",
+"nav.id":"Identification","nav.gen":"Informations générales","nav.car":"Caractéristiques métrologiques","nav.ind":"Indicateur de charge",
+"nav.cap":"Capteurs de charge","nav.bj":"Boîte de jonction","nav.photos":"Photos & logo","nav.essais":"Essais",
+"nav.e0":"Erreur E₀ à vide","nav.tares":"a) Détermination des tares","nav.exact":"1) Performance de pesage",
+"nav.exc":"2) Excentration de charge","nav.mob":"3) Mobilité","nav.fid":"4) Fidélité","nav.flu":"5) Fluage",
+"nav.moy":"Moyens d'essais","nav.rap":"Rapport","nav.conc":"Conclusion & références","nav.meth":"Méthode","nav.calc":"Formules & EMT",
+"sec.gen.h":"Informations générales",
+"sec.gen.aide":"Ces informations apparaissent sur la page de garde, l'identification technique et la conclusion du rapport.",
+"gen.wilaya":"Annexe de la Wilaya","gen.lieu":"Lieu d'installation","gen.marque":"Marque de l'instrument","gen.demandeur":"Demandeur",
+"gen.adrDG":"Direction générale du demandeur (adresse)","gen.adrUnite":"Unité (U.P.C.I) — adresse","gen.titre":"Intitulé du rapport (page 1)",
+"gen.faitA":"Fait à","gen.date":"Date du rapport","gen.p1nom":"Agent 1 — Nom","gen.p1role":"Agent 1 — Fonction",
+"gen.p2nom":"Agent 2 — Nom","gen.p2role":"Agent 2 — Fonction","gen.p3nom":"Agent 3 — Nom","gen.p3role":"Agent 3 — Fonction",
+"sec.car.h":"Caractéristiques métrologiques de l'instrument",
+"car.max":"Portée maximale Max [kg]","car.min":"Portée minimale Min [kg]","car.e":"Échelon e = d [kg]","car.classe":"Classe d'exactitude",
+"car.nbAppui":"Nombre de points d'appui (capteurs)","car.dim":"Dimension du tablier [m]","car.categorie":"Catégorie",
+"car.scellement":"Scellement","car.designation":"Désignation complète (annexe du rapport)","car.temp":"Température de fonctionnement",
+"sec.ind.h":"Indicateur de charge","chp.marque":"Marque","chp.type":"Type / Modèle","chp.fab":"Fabricant","chp.serie":"N° de série",
+"sec.cap.h":"Capteurs de charge","cap.modele":"Modèle","cap.emax":"E max [t]","cap.emin":"E min [t]","cap.elim":"E lim [t]",
+"cap.sensib":"Sensibilité nominale","cap.tension":"Tension d'alimentation de référence","cap.zin":"Impédance d'entrée",
+"cap.zout":"Impédance de sortie","cap.series":"N° de série des capteurs",
+"sec.bj.h":"Boîte de jonction","bj.type":"Modèle / Type","car.ip":"Degré de protection","bj.conf":"Configuration (entrées/sortie)",
+"sec.photos.h":"Photos & logo (insérés dans le PDF)",
+"sec.photos.aide":"Choisissez des images (logo de l'Office, indicateur, plaque signalétique, capteur, tablier, boîte de jonction). Elles sont redimensionnées automatiquement et intégrées au rapport.",
+"ph.logo":"Logo (en-tête)","ph.ind":"Photo : Indicateur de charge","ph.plaque":"Photo : Plaque signalétique",
+"ph.cap":"Photo : Capteur de charge","ph.tablier":"Photo : Dimension du tablier","ph.bj":"Photo : Boîte de jonction scellée",
+"sec.e0.h":"Erreur E₀ à une charge proche de zéro (10 e)","e0.avec":"avec",
+"e0.I":"I₀ — Indication [kg]","e0.L":"L₀ — Charge exacte [kg]","e0.dL":"ΔL₀ — Charge additionnelle [kg]","e0.res":"E₀ calculé [kg]",
+"sec.tares.h":"a) Détermination des tares",
+"sec.tares.aide":"Charge réelle = Indication + ½ e − ΔL. Ajoutez une ligne par moyen de chargement (masses étalon, chariot élévateur, masse de substitution…).",
+"tares.formule":"Charge réelle = I +","tares.moins":"− ΔL",
+"th.tares.des":"LES TARES","th.tares.I":"INDUCTION I [kg]","th.tares.dL":"ΔL [kg]","th.tares.reel":"LA CHARGE RÉELLE [kg]","btn.addTare":"➕ Ajouter une tare",
+"sec.exact.h":"1) Essai de performance de pesage (exactitude)","calc.critere":"Critère :",
+"th.ex.L":"Charge L [kg]","th.ex.Id":"I [kg] ↓","th.ex.Ic":"I [kg] ↑","th.ex.dLd":"ΔL [kg] ↓","th.ex.dLc":"ΔL [kg] ↑",
+"th.ex.Ed":"E [kg] ↓","th.ex.Ec":"E [kg] ↑","th.ex.Ecd":"Ec [kg] ↓","th.ex.Ecc":"Ec [kg] ↑","th.ex.emt":"EMT (±) [kg]",
+"btn.addCharge":"➕ Ajouter une charge","exact.note":"↓ : charges décroissantes · ↑ : charges croissantes",
+"sec.exc.h":"2) Essai d'excentration de charge",
+"sec.exc.aide":"La fraction nécessaire de la portée maximale doit être appliquée à chaque point d'appui (une ligne par capteur).",
+"exc.L":"Charge appliquée L [kg]","lbl.verdict":"Verdict (auto / forcé)","vd.auto":"Automatique","vd.succes":"Succès (forcé)","vd.echec":"Échec (forcé)",
+"th.ex2.pos":"Position","th.ex2.I":"Indication I [kg]","th.ex2.dL":"ΔL [kg]","th.ex2.E":"E [kg]","th.ex2.Ec":"Ec [kg]","th.ex2.emt":"EMT (±) [kg]",
+"btn.addPos":"➕ Ajouter une position",
+"sec.mob.h":"3) Essai de mobilité",
+"sec.mob.aide":"Détection : retrait de charge puis ajout de 1/10 d jusqu'au changement d'indication ; I₂ − I₁ = déplacement détecté.",
+"th.mob.L":"Charge [kg]","th.mob.I1":"Indication I₁ [kg]","th.mob.ret":"Charge enlevée [kg]","th.mob.aj":"Ajout de 1/10 d [kg]",
+"th.mob.sup":"Charge sup. à 1,4 d [kg]","th.mob.I2":"Indication I₂ [kg]","th.mob.diff":"I₂ − I₁ [kg]","btn.addEssai":"➕ Ajouter un essai",
+"sec.fid.h":"4) Essai de fidélité (répétabilité)",
+"fid.a":"a) Série de 3 pesées — charge proche de ½ Max","fid.b":"b) Série de 3 pesées — charge proche de Max",
+"th.fid.n":"Essai","th.fid.I":"Indication I [kg]","th.fid.dL":"Charge add. ΔL [kg]","th.fid.P":"P [kg]","th.fid.emt":"EMT (±) [kg]",
+"btn.addSerA":"➕ Série a","btn.addSerB":"➕ Série b",
+"sec.flu.h":"5) Essai de fluage","flu.desc":"Description de la charge appliquée",
+"th.flu.L":"Charge [kg]","th.flu.t":"Instant de lecture","th.flu.I":"I [kg]","th.flu.dL":"ΔL [kg]","th.flu.P":"P [kg]","th.flu.dP":"ΔP [kg]",
+"btn.addLecture":"➕ Ajouter une lecture",
+"sec.moy.h":"Moyens d'essais","sec.moy.aide":"Une ligne par moyen (affiché en annexe du rapport).",
+"th.moy":"Moyen d'essai (certificats, références…)","btn.addMoy":"➕ Ajouter un moyen",
+"sec.conc.h":"Conclusion & références administratives",
+"conc.ref1":"Réponse du Directeur d'Unité (référence)","conc.ref2":"Correspondance de l'Office Algérien de Métrologie (référence)","conc.ref3":"Mission (référence)",
+"sec.calc.h":"Méthode de calcul (OIML R76 — classe III)","calc.emt":"EMT (erreurs maximales tolérées)",
+"calc.fluage":"Fluage : ΔP(00→30) ≤ 0,5 e et ΔP(15→30) ≤ 0,2 e","calc.fidelite":"Fidélité : Pmax − Pmin ≤ |EMT|",
+"calc.note":"Tous les résultats sont recalculés automatiquement à chaque saisie. Le verdict de chaque essai peut être forcé via la liste « Verdict ». La conformité globale des 5 essais est reportée dans la page « II – Essais effectués » du PDF.",
+"ap.titre":"Aperçu du rapport (8 pages)","ap.fermer":"✖ Fermer l'aperçu",
+"fp":"Portée en échelons : Max = {0} kg = {1} e • ½ e = {2} kg • EMT à Max = {3} kg",
+"v.ok":"✔ Succès","v.ko":"✖ Échec",
+"v.exact.d":"Toutes les erreurs corrigées respectent l'EMT","v.exc.d":"E = I − L + ½e − ΔL ; Ec = E − E₀",
+"v.mob.d":"Changement d'indication détecté (I₂ > I₁) — verdict modifiable","v.fid.d":"Étendue des 2 séries ≤ |EMT|","v.flu.d":"ΔP ≤ 0,5 e à chaque instant",
+"fid.res":"Pmax − Pmin = {0} kg • |EMT| = {1} kg →","flu.res":"Variation 00→30 min : {0} kg ≤ {1} (0,5 e) • 15→30 min : {2} kg ≤ {3} (0,2 e)","exc.note":"Vérification indépendante (OIML R 76-1 §3.6.2) : charge de référence de l'essai = {0} kg ({1}) ; charge appliquée ici : {2} kg → EMT à cette charge = {3} kg (§3.5.1.2). Les valeurs historiques du document original sont conservées à titre documentaire.","mob.note":"Les colonnes « Charge enlevée / Ajout de 1/10 d / Charge sup. de 1,4 d » sont informatives (données du document original) et n'entrent pas dans le calcul ; vérifiez que « Charge sup. de 1,4 d » correspond bien à 1,4 × d. Le critère réglementaire (OIML R 76-1 §3.8) est le changement d'indication détecté : I₂ − I₁ > 0.","fid.ok":"Conforme","fid.ko":"Non conforme",
+"ph.des":"Désignation","ph.kg":"kg","ph.pos":"01","ph.min":"00 min","ph.moy":"Moyen d'essai…","ph.skikda":"SKIKDA","ph.lieu":"Usine, chantier…","ph.marque":"Marque","ph.demandeur":"Société / organisme","ph.dim":"3,4 × 18","ph.ip":"IP65","ph.conf":"6 entrées / 1 sortie",
+"conf.exemple":"Charger l'exemple type (ENR/UPCI) ? Les données actuelles seront remplacées.",
+"conf.reset":"Effacer toutes les données et repartir d'un rapport vide ?",
+"kg":"kg","btn.del":"Supprimer la ligne","btn.retirer":"retirer",
+"v.inc":"Configuration métrologique incomplète",
+"cfg.banner":"Configuration métrologique incomplète — verdicts suspendus : {0}",
+"cfg.mq.ref":"référence réglementaire","cfg.mq.max":"Max","cfg.mq.min":"Min","cfg.mq.e":"échelon e","cfg.mq.d":"échelon d","cfg.mq.classe":"classe de précision","cfg.mq.classeRef":"classe non prévue par la référence réglementaire","cfg.mq.verif":"type de vérification",
+"car.d":"Échelon réel d [kg]","car.typeInstr":"Type d'instrument","car.verif.type":"Type de vérification","car.verif.ref":"Référence réglementaire applicable",
+"verif.initiale":"Vérification initiale","verif.service":"Vérification en service (subsequent)",
+"ref.oiml":"OIML R 76-1:2006 / R 76-2:2006","cfg.operateur":"Opérateur / utilisateur",
+"nav.metro":"Métrologie","nav.cfg":"Configuration métrologique","nav.audit":"Journal d'audit",
+"sec.cfg.h":"Configuration métrologique","sec.cfg.aide":"Paramètres techniques et limites légales calculées par le moteur métrologique à partir de la référence réglementaire appliquée.",
+"cfg.tech":"Données techniques","cfg.plages":"EMT selon la charge (calculée)","cfg.lim":"Limites d'acceptation de chaque essai (calculées)","cfg.form":"Formules utilisées","cfg.src":"Source de la règle","cfg.plage":"Plage de charge [kg]","cfg.emt":"EMT [kg]","cfg.enE":"Expression","cfg.test":"Essai","cfg.limite":"Limite d'acceptation","cfg.modif":"Dernière modification","cfg.jamais":"—","cfg.v.init":"Vérification initiale","cfg.v.serv":"Vérification en service",
+"sec.audit.h":"Journal d'audit des calculs","sec.audit.aide":"Chaque saisie, résultat calculé, limite utilisée et modification manuelle est enregistrée avec la référence réglementaire et l'utilisateur.",
+"audit.date":"Date / heure","audit.user":"Utilisateur","audit.type":"Type","audit.cible":"Champ / essai","audit.avant":"Avant","audit.apres":"Après","audit.ref":"Référence","audit.vider":"🗑 Vider le journal","audit.vide":"(journal vide)","audit.conf":"Supprimer définitivement toutes les entrées du journal d'audit ?",
+"audit.t.saisie":"Saisie","audit.t.config":"Configuration","audit.t.verdict":"Verdict manuel","audit.t.calcul":"Calculs / rapport",
+"btn.dossier":"🗂 Dossier",
+"dos.h":"🗂 Dossier — rapports archivés","dos.aide":"Les rapports archivés sont des copies immuables : toute modification d'un nouveau rapport ou de sa configuration n'affecte jamais les archives.","dos.archiver":"💾 Archiver le rapport en cours","dos.vide":"(aucun rapport archivé)","dos.ouvrir":"Ouvrir","dos.exporter":"Exporter","dos.supprimer":"Supprimer","dos.conf.ouvrir":"Ouvrir ce rapport archivé ? Le rapport en cours sera remplacé par une copie de l'archive (l'archive reste intacte).","dos.conf.suppr":"Supprimer définitivement cette archive ?",
+"rap.incomplet":"Configuration métrologique incomplète — essai non évalué.","cfg.rap.incomplet":"Configuration métrologique incomplète — critères non évalués."
+},
+ar:{
+"app.title":"تقرير التجارب — الاعتماد المؤقت للطراز",
+"app.sous":"جهاز وزن ذو تشغيل غير آلي (ميزان جسر إلكتروني) — حسابات آلية وإخراج PDF",
+"btn.apercu":"👁 معاينة التقرير","btn.imprimer":"🖨 طباعة / PDF","btn.imprimer2":"🖨 PDF",
+"btn.aide":"مساعدة","btn.exemple":"🧪 اختبار","btn.reset":"↺ إعادة تعيين",
+"nav.id":"التعريف","nav.gen":"معلومات عامة","nav.car":"الخصائص المترولوجية","nav.ind":"شاشة العرض",
+"nav.cap":"كباشير الحمل","nav.bj":"صندوق التوصيل","nav.photos":"الصور والشعار","nav.essais":"التجارب",
+"nav.e0":"الخطأ E₀ قرب الصفر","nav.tares":"أ) تحديد الأوزان المرجعية","nav.exact":"1) أداء الوزن (الدقة)",
+"nav.exc":"2) عدم التمركز","nav.mob":"3) الحركة","nav.fid":"4) التكرارية","nav.flu":"5) الزحف",
+"nav.moy":"وسائل التجارب","nav.rap":"التقرير","nav.conc":"الخلاصة والمراجع","nav.meth":"المنهجية","nav.calc":"الصيغ والحدود EMT",
+"sec.gen.h":"معلومات عامة",
+"sec.gen.aide":"تظهر هذه المعلومات في صفحة الغلاف وفي التعريف التقني وفي خلاصة التقرير.",
+"gen.wilaya":"ملحقة الولاية","gen.lieu":"مكان التركيب","gen.marque":"علامة الجهاز","gen.demandeur":"طالب الاعتماد",
+"gen.adrDG":"المديرية العامة لطالب الاعتماد (العنوان)","gen.adrUnite":"الوحدة (U.P.C.I) — العنوان","gen.titre":"عنوان التقرير (صفحة 1)",
+"gen.faitA":"حُرِّر بـ","gen.date":"تاريخ التقرير","gen.p1nom":"الوكيل 1 — الاسم","gen.p1role":"الوكيل 1 — الصفة",
+"gen.p2nom":"الوكيل 2 — الاسم","gen.p2role":"الوكيل 2 — الصفة","gen.p3nom":"الوكيل 3 — الاسم","gen.p3role":"الوكيل 3 — الصفة",
+"sec.car.h":"الخصائص المترولوجية للجهاز",
+"car.max":"الحمولة القصوى Max [كغ]","car.min":"الحمولة الدنيا Min [كغ]","car.e":"التدرج e = d [كغ]","car.classe":"فئة الدقة",
+"car.nbAppui":"عدد نقاط الاستناد (الكباشيرات)","car.dim":"أبعاد المنصة [م]","car.categorie":"الفئة",
+"car.scellement":"الختم","car.designation":"التسمية الكاملة (ملحق التقرير)","car.temp":"حرارة التشغيل",
+"sec.ind.h":"شاشة العرض (المؤشر)","chp.marque":"العلامة","chp.type":"النوع / الطراز","chp.fab":"الصانع","chp.serie":"الرقم التسلسلي",
+"sec.cap.h":"كباشير الحمل","cap.modele":"الطراز","cap.emax":"E max [ط]","cap.emin":"E min [ط]","cap.elim":"E lim [ط]",
+"cap.sensib":"الحساسية الاسمية","cap.tension":"جهد التغذية المرجعي","cap.zin":"ممانعة الدخول",
+"cap.zout":"ممانعة الخرج","cap.series":"الأرقام التسلسلية للكباشيرات",
+"sec.bj.h":"صندوق التوصيل","bj.type":"الطراز / النوع","car.ip":"درجة الحماية","bj.conf":"التهيئة (مداخل/مخرج)",
+"sec.photos.h":"الصور والشعار (تُدرج في PDF)",
+"sec.photos.aide":"اختر الصور (شعار المكتب، شاشة العرض، اللوحة المميزة، الكباشير، المنصة، صندوق التوصيل). تُصغَّر تلقائيًا وتُدرج في التقرير.",
+"ph.logo":"الشعار (الترويسة)","ph.ind":"صورة : شاشة العرض","ph.plaque":"صورة : اللوحة المميزة",
+"ph.cap":"صورة : كابشير الحمل","ph.tablier":"صورة : أبعاد المنصة","ph.bj":"صورة : صندوق التوصيل المختوم",
+"sec.e0.h":"الخطأ E₀ عند حمل قريب من الصفر (10 e)","e0.avec":"حيث",
+"e0.I":"I₀ — القراءة [كغ]","e0.L":"L₀ — الحمل الحقيقي [كغ]","e0.dL":"ΔL₀ — الحمل المضاف [كغ]","e0.res":"E₀ المحسوب [كغ]",
+"sec.tares.h":"أ) تحديد الأوزان المرجعية",
+"sec.tares.aide":"الحمل الحقيقي = القراءة + ½ e − ΔL. أضف سطرًا لكل وسيلة تحميل (أوزان معايير، رافعة شوكية، كتلة بديلة…).",
+"tares.formule":"الحمل الحقيقي = I +","tares.moins":"− ΔL",
+"th.tares.des":"الأوزان المرجعية","th.tares.I":"القراءة I [كغ]","th.tares.dL":"ΔL [كغ]","th.tares.reel":"الحمل الحقيقي [كغ]","btn.addTare":"➕ إضافة وزن",
+"sec.exact.h":"1) تجربة أداء الوزن (الدقة)","calc.critere":"المعيار :",
+"th.ex.L":"الحمل L [كغ]","th.ex.Id":"I [كغ] ↓","th.ex.Ic":"I [كغ] ↑","th.ex.dLd":"ΔL [كغ] ↓","th.ex.dLc":"ΔL [كغ] ↑",
+"th.ex.Ed":"E [كغ] ↓","th.ex.Ec":"E [كغ] ↑","th.ex.Ecd":"Ec [كغ] ↓","th.ex.Ecc":"Ec [كغ] ↑","th.ex.emt":"EMT (±) [كغ]",
+"btn.addCharge":"➕ إضافة حمل","exact.note":"↓ : أحمال تنازلية · ↑ : أحمال تصاعدية",
+"sec.exc.h":"2) تجربة عدم تمركز الحمل",
+"sec.exc.aide":"يجب تطبيق الجزء اللازم من الحمولة القصوى على كل نقطة استناد (سطر لكل كابشير).",
+"exc.L":"الحمل المطبق L [كغ]","lbl.verdict":"الحكم (آلي / إجباري)","vd.auto":"آلي","vd.succes":"ناجح (إجباري)","vd.echec":"فاشل (إجباري)",
+"th.ex2.pos":"الموقع","th.ex2.I":"القراءة I [كغ]","th.ex2.dL":"ΔL [كغ]","th.ex2.E":"E [كغ]","th.ex2.Ec":"Ec [كغ]","th.ex2.emt":"EMT (±) [كغ]",
+"btn.addPos":"➕ إضافة موقع",
+"sec.mob.h":"3) تجربة الحركة",
+"sec.mob.aide":"الكشف : سحب حمل ثم إضافة 1/10 d حتى تغيّر القراءة ؛ I₂ − I₁ = الإزاحة المكتشفة.",
+"th.mob.L":"الحمل [كغ]","th.mob.I1":"القراءة I₁ [كغ]","th.mob.ret":"الحمل المسحوب [كغ]","th.mob.aj":"إضافة 1/10 d [كغ]",
+"th.mob.sup":"حمل فوق 1,4 d [كغ]","th.mob.I2":"القراءة I₂ [كغ]","th.mob.diff":"I₂ − I₁ [كغ]","btn.addEssai":"➕ إضافة تجربة",
+"sec.fid.h":"4) تجربة التكرارية",
+"fid.a":"أ) سلسلة 3 وزنات — حمل قريب من ½ Max","fid.b":"ب) سلسلة 3 وزنات — حمل قريب من Max",
+"th.fid.n":"التجربة","th.fid.I":"القراءة I [كغ]","th.fid.dL":"الحمل المضاف ΔL [كغ]","th.fid.P":"P [كغ]","th.fid.emt":"EMT (±) [كغ]",
+"btn.addSerA":"➕ السلسلة أ","btn.addSerB":"➕ السلسلة ب",
+"sec.flu.h":"5) تجربة الزحف","flu.desc":"وصف الحمل المطبق",
+"th.flu.L":"الحمل [كغ]","th.flu.t":"لحظة القراءة","th.flu.I":"I [كغ]","th.flu.dL":"ΔL [كغ]","th.flu.P":"P [كغ]","th.flu.dP":"ΔP [كغ]",
+"btn.addLecture":"➕ إضافة قراءة",
+"sec.moy.h":"وسائل التجارب","sec.moy.aide":"سطر لكل وسيلة (تُعرض في ملحق التقرير).",
+"th.moy":"وسيلة التجربة (الشهادات، المراجع…)","btn.addMoy":"➕ إضافة وسيلة",
+"sec.conc.h":"الخلاصة والمراجع الإدارية",
+"conc.ref1":"رد مدير الوحدة (المرجع)","conc.ref2":"مراسلة المكتب الجزائري للمقاييس (المرجع)","conc.ref3":"البعثة (المرجع)",
+"sec.calc.h":"منهجية الحساب (OIML R76 — الفئة III)","calc.emt":"EMT (الحدود القصوى للأخطاء المسموحة)",
+"calc.fluage":"الزحف : ΔP(00→30) ≤ 0,5 e و ΔP(15→30) ≤ 0,2 e","calc.fidelite":"التكرارية : Pmax − Pmin ≤ |EMT|",
+"calc.note":"تُحسب جميع النتائج تلقائيًا مع كل إدخال. يمكن إجبار الحكم يدويًا من قائمة « Verdict ». تُنقل نتيجة المطابقة الإجمالية للتجارب الخمس إلى صفحة « II – Essais effectués » في ملف PDF.",
+"ap.titre":"معاينة التقرير (8 صفحات)","ap.fermer":"✖ إغلاق المعاينة",
+"fp":"المدى بالتدرجات : Max = {0} كغ = {1} e • ½ e = {2} كغ • EMT عند Max = {3} كغ",
+"v.ok":"✔ ناجح","v.ko":"✖ فاشل",
+"v.exact.d":"جميع الأخطاء المصحّحة ضمن الحدود المسموحة","v.exc.d":"E = I − L + ½e − ΔL ؛ Ec = E − E₀",
+"v.mob.d":"تم كشف تغيّر القراءة (I₂ > I₁) — يمكن تغيير الحكم","v.fid.d":"مدى السلسلتين ≤ |EMT|","v.flu.d":"ΔP ≤ 0,5 e في كل لحظة",
+"fid.res":"Pmax − Pmin = {0} كغ • |EMT| = {1} كغ ←","flu.res":"التغيّر 00→30 د : {0} كغ ≤ {1} (0,5 e) • 15→30 د : {2} كغ ≤ {3} (0,2 e)","exc.note":"التحقق المستقل (OIML R 76-1 §3.6.2) : الحمل المرجعي للاختبار = {0} كغ ({1}) ؛ الحمل المطبّق هنا : {2} كغ → EMT عند هذه الحملة = {3} كغ (§3.5.1.2). القيم التاريخية للوثيقة الأصلية محفوظة كما هي للتوثيق.","mob.note":"الأعمدة « الحمل المزال / إضافة 1/10 d / إنقاص 1,4 d » للمعلومية فقط (بيانات الوثيقة الأصلية) ولا تدخل في الحساب ؛ تحقق أن « إنقاص 1,4 d » يطابق 1,4 × d فعليًا. المعيار القانوني (OIML R 76-1 §3.8) هو اكتشاف تغيّر الإشارة : I₂ − I₁ > 0.","fid.ok":"مطابق","fid.ko":"غير مطابق",
+"ph.des":"التسمية","ph.kg":"كغ","ph.pos":"01","ph.min":"00 د","ph.moy":"وسيلة التجربة…","ph.skikda":"سكيكدة","ph.lieu":"مصنع، ورشة…","ph.marque":"العلامة","ph.demandeur":"الشركة / الجهة","ph.dim":"3,4 × 18","ph.ip":"IP65","ph.conf":"6 مداخل / 1 مخرج",
+"conf.exemple":"تحميل المثال النموذجي (ENR/UPCI) ؟ ستُستبدل البيانات الحالية.",
+"conf.reset":"حذف جميع البيانات والبدء بتقرير فارغ ؟",
+"kg":"كغ","btn.del":"حذف السطر","btn.retirer":"إزالة",
+"v.inc":"الإعدادات المترولوجية غير مكتملة",
+"cfg.banner":"الإعدادات المترولوجية غير مكتملة — تم تعليق الأحكام : {0}",
+"cfg.mq.ref":"المرجع التنظيمي","cfg.mq.max":"Max","cfg.mq.min":"Min","cfg.mq.e":"التدرج e","cfg.mq.d":"التدرج d","cfg.mq.classe":"فئة الدقة","cfg.mq.classeRef":"فئة غير منصوص عليها في المرجع التنظيمي","cfg.mq.verif":"نوع التحقق",
+"car.d":"التدرج الحقيقي d [كغ]","car.typeInstr":"نوع الجهاز","car.verif.type":"نوع التحقق","car.verif.ref":"المرجع التنظيمي المطبق",
+"verif.initiale":"التحقق الأولي","verif.service":"التحقق أثناء الخدمة (لاحق)",
+"ref.oiml":"OIML R 76-1:2006 / R 76-2:2006","cfg.operateur":"المشغّل / المستخدم",
+"nav.metro":"المترولوجيا","nav.cfg":"الإعدادات المترولوجية","nav.audit":"سجل التدقيق",
+"sec.cfg.h":"الإعدادات المترولوجية","sec.cfg.aide":"المعطيات التقنية والحدود القانونية تُحسب بواسطة محرك المترولوجيا انطلاقًا من المرجع التنظيمي المطبق.",
+"cfg.tech":"المعطيات التقنية","cfg.plages":"EMT حسب الحمل (محسوبة)","cfg.lim":"حدود قبول كل اختبار (محسوبة)","cfg.form":"المعادلات المستخدمة","cfg.src":"مصدر القاعدة","cfg.plage":"نطاق الحمل [كغ]","cfg.emt":"EMT [كغ]","cfg.enE":"العبارة","cfg.test":"الاختبار","cfg.limite":"حد القبول","cfg.modif":"آخر تعديل","cfg.jamais":"—","cfg.v.init":"تحقق أولي","cfg.v.serv":"تحقق أثناء الخدمة",
+"sec.audit.h":"سجل تدقيق الحسابات","sec.audit.aide":"كل إدخال ونتيجة محسوبة وحد مستعمل وتعديل يدوي يُسجَّل مع المرجع التنظيمي والمستخدم.",
+"audit.date":"التاريخ / الوقت","audit.user":"المستخدم","audit.type":"النوع","audit.cible":"الحقل / الاختبار","audit.avant":"قبل","audit.apres":"بعد","audit.ref":"المرجع","audit.vider":"🗑 إفراغ السجل","audit.vide":"(السجل فارغ)","audit.conf":"هل تريد حذف جميع مدخلات سجل التدقيق نهائيًا؟",
+"audit.t.saisie":"إدخال","audit.t.config":"إعدادات","audit.t.verdict":"حكم يدوي","audit.t.calcul":"حسابات / تقرير",
+"btn.dossier":"🗂 الملف",
+"dos.h":"🗂 الملف — التقارير المؤرشفة","dos.aide":"التقارير المؤرشفة نسخ غير قابلة للتعديل : أي تغيير في تقرير جديد أو في إعداداته لا يؤثر إطلاقًا على الأرشيف.","dos.archiver":"💾 أرشفة التقرير الحالي","dos.vide":"(لا يوجد تقرير مؤرشف)","dos.ouvrir":"فتح","dos.exporter":"تصدير","dos.supprimer":"حذف","dos.conf.ouvrir":"فتح هذا التقرير المؤرشف؟ سيُستبدل التقرير الحالي بنسخة من الأرشيف (يبقى الأرشيف سليمًا).","dos.conf.suppr":"هل تريد حذف هذا الأرشيف نهائيًا؟",
+"rap.incomplet":"الإعدادات المترولوجية غير مكتملة — الاختبار غير مُقيَّم.","cfg.rap.incomplet":"الإعدادات المترولوجية غير مكتملة — المعايير غير مُقيَّمة."
+}};
+function t(k){ return (TR[LANG] && TR[LANG][k]) || TR.fr[k] || k; }
+function tf(k){ const a=[...arguments].slice(1); return t(k).replace(/\{(\d+)\}/g,(m,i)=>a[+i]); }
+function appliquerLangue(){
+  document.documentElement.lang = LANG;
+  document.body.dir = LANG==="ar" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-i18n]").forEach(el=> el.textContent = t(el.dataset.i18n));
+  document.querySelectorAll("[data-i18n-ph]").forEach(el=> el.placeholder = t(el.dataset.i18nPh));
+  document.getElementById("btnLangue").innerHTML = LANG==="fr" ? "🌐 العربية" : "🌐 Français";
+  document.getElementById("aideFr").style.display = LANG==="fr" ? "block" : "none";
+  document.getElementById("aideAr").style.display = LANG==="ar" ? "block" : "none";
+  try{ localStorage.setItem(LKEY, LANG); }catch(e){}
+}
+function basculerLangue(){ LANG = LANG==="fr" ? "ar" : "fr"; appliquerLangue(); rendreTableaux(); calculerTout(); }
+
+/* ================== DONNEES ================== */
+const CLE = "rapportOAM_pontBascule_v1";
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+
+function defaut(){
+  return {
+    gen:{wilaya:"", lieu:"", marque:"", demandeur:"", adrDG:"", adrUnite:"", titreInstrument:"",
+      faitA:"", dateRapport:"", p1nom:"", p1role:"", p2nom:"", p2role:"", p3nom:"", p3role:""},
+    car:{max:"", min:"", e:"", d:"", classe:"", nbAppui:"", dim:"", categorie:"", typeInstrument:"",
+      scellement:"", designation:"", temp:"", ip:""},
+    verif:{type:"initiale", ref:"oiml_r76_2006"},
+    operateur:"", audit:[], cfgModifieLe:"",
+    ind:{marque:"", type:"", fabricant:"", serie:""},
+    cap:{marque:"", modele:"", classe:"", emax:"", emin:"", elim:"", sensib:"", tension:"",
+      zin:"", zout:"", series:"", fabricant:""},
+    bj:{marque:"", type:"", conf:""},
+    photos:{},
+    e0:{I:"", L:"", dL:""},
+    tares:[], exact:[], exc:{L:"", rows:[]},
+    mob:[], fid1:[], fid2:[], flu:[],
+    moyens:[],
+    verdicts:{excentration:"auto", mobilite:"auto", fidelite:"auto", fluage:"auto"},
+    conc:{ref1:"", ref2:"", ref3:""},
+    fluage:{description:""}
+  };
+}
+
+function exemple(){
+  const X = defaut();
+  Object.assign(X.gen,{
+    wilaya:"SKIKDA", lieu:"ANCIEN PORT DE SKIKDA", marque:"ERO/UPCI",
+    demandeur:"Entreprise Nationale de Récupération – ENR/SPA",
+    adrDG:"12, Rue Azziouz Mouzaoui, Cote rouge — Hussein Dey — Alger",
+    adrUnite:"14, Rue Sidi Ferruch — Plateau — ORAN",
+    titreInstrument:"PONT-BASCULE ÉLECTRONIQUE 18 x 4m",
+    faitA:"Skikda", dateRapport:"2026-05-21",
+    p1nom:"Qamareddine DERBAL", p1role:"Inspecteur", p2nom:"Moussa RAIS", p2role:"Inspecteur",
+    p3nom:"Rabah MEDHOUCHE", p3role:"Contrôleur Principal"
+  });
+  Object.assign(X.car,{max:100000, min:1000, e:50, d:50, classe:"III", nbAppui:6, dim:"18 x 4",
+    categorie:"IPFNA", typeInstrument:"IPFNA", scellement:"Scellement électronique",
+    designation:"PONT-BASCULE ÉLECTRONIQUE ENR/UPCI – ORION PLUS 18×4 m",
+    temp:"-10 °C / +40 °C", ip:"IP65"});
+  X.operateur = "Inspecteur OAM — Skikda";
+  Object.assign(X.ind,{marque:"EPELSA", type:"ORION PLUS", fabricant:"EPELSA - FRANCE", serie:"7138774"});
+  Object.assign(X.cap,{marque:"HBM", modele:"C16A", classe:"C3", emax:40, emin:0, elim:60,
+    sensib:"2 mV/V", tension:"5 V", zin:"700 ± 20% Ohms", zout:"706 ± 3.5% Ohms",
+    series:"3429485. 3429496. 3429489. 3429486. 3429118. 3429512.", fabricant:"HBM - Allemagne"});
+  Object.assign(X.bj,{marque:"HBM", type:"VKK 2R-8", conf:"8E/1S (huit entrées / une sortie)"});
+  X.e0 = {I:500, L:500, dL:25};
+  X.tares = [
+    {des:"Masses étalon", I:5000, dL:25},
+    {des:"Chariot élévateur (Clark)", I:3700, dL:18},
+    {des:"Masse de 8100 kg", I:8100, dL:20},
+    {des:"Masse de 3950 kg", I:3950, dL:18},
+    {des:"Masse de 9750 kg", I:9750, dL:32},
+    {des:"Masse de 9750 kg", I:9750, dL:10},
+    {des:"Masse de 9750 kg", I:9750, dL:27},
+    {des:"Masse de 9700 kg", I:9700, dL:30},
+    {des:"Masse de 9750 kg", I:9750, dL:20},
+    {des:"Masse de 14900 kg", I:14900, dL:35},
+    {des:"Masse de 9700 kg", I:9700, dL:27},
+    {des:"Masse de 5750 kg", I:5750, dL:26}
+  ];
+  X.exact = [
+    {L:0,     Id:0,     Ic:0,     dLd:25, dLc:19},
+    {L:50,    Id:50,    Ic:50,    dLd:25, dLc:8},
+    {L:500,   Id:500,   Ic:500,   dLd:25, dLc:25},
+    {L:1000,  Id:1000,  Ic:1000,  dLd:18, dLc:26},
+    {L:2000,  Id:2000,  Ic:2000,  dLd:20, dLc:16},
+    {L:4000,  Id:4000,  Ic:4000,  dLd:17, dLc:30},
+    {L:5700,  Id:5700,  Ic:5700,  dLd:12, dLc:18},
+    {L:11450, Id:11450, Ic:11450, dLd:13, dLc:45},
+    {L:21150, Id:21150, Ic:21150, dLd:19, dLc:5},
+    {L:30950, Id:30950, Ic:30950, dLd:17, dLc:45},
+    {L:45850, Id:45850, Ic:45850, dLd:12, dLc:25},
+    {L:55600, Id:55600, Ic:55600, dLd:19, dLc:47},
+    {L:65300, Id:65300, Ic:65300, dLd:17, dLc:25},
+    {L:75050, Id:75050, Ic:75050, dLd:25, dLc:25},
+    {L:84800, Id:84800, Ic:84800, dLd:30, dLc:40},
+    {L:88750, Id:88750, Ic:88750, dLd:10, dLc:39},
+    {L:96850, Id:96850, Ic:96850, dLd:13, dLc:10}
+  ];
+  X.exc = {L:5700, rows:[
+    {pos:"01", I:5700, dL:26},{pos:"02", I:5700, dL:34},{pos:"03", I:5700, dL:12},
+    {pos:"04", I:5700, dL:28},{pos:"05", I:5700, dL:30},{pos:"06", I:5700, dL:24}
+  ]};
+  X.mob = [
+    {L:5700,  I1:5700,  ret:10, aj:5, sup:28, I2:5723},
+    {L:45850, I1:45850, ret:15, aj:5, sup:28, I2:45868},
+    {L:96850, I1:96850, ret:15, aj:5, sup:28, I2:96868}
+  ];
+  X.fid1 = [{n:"01", I:45850, dL:16},{n:"02", I:45850, dL:27},{n:"03", I:45850, dL:15}];
+  X.fid2 = [{n:"01", I:84800, dL:25},{n:"02", I:84800, dL:30},{n:"03", I:84800, dL:14}];
+  X.flu = [
+    {L:96850, t:"00 min", I:96850, dL:10},
+    {L:96850, t:"05 min", I:96850, dL:48},
+    {L:96850, t:"15 min", I:96850, dL:40},
+    {L:96850, t:"30 min", I:96850, dL:45}
+  ];
+  X.moyens = [
+    "Camion et masses étalons à 500 kg (Certificats d'étalonnage N° : 445/OAM/AWO/2025 du 01/07/2025 respectivement)",
+    "Masses ero à 20 kg",
+    "Masses fractionnées (de 1 kg à 20 kg)",
+    "Un Chariot élévateur (Clark)",
+    "Des charges de substitution"
+  ];
+  Object.assign(X.conc,{
+    ref1:"DU/NB/43/2026 du 22 Janvier 2026",
+    ref2:"035/OAM/DG/2026 du 24 Mars 2026",
+    ref3:"208/OAM/DG/DT/ME/SMEE/2026 du 24 Mars 2026"
+  });
+  X.fluage.description = "L'instrument est chargé près de Max = 96850 kg (masses étalons de 2000 kg + masses de 8100 kg + 3950 kg + 9750 kg + 9750 kg + 9700 kg + 9750 kg + 14900 kg + 9800 kg + 9700 kg + 5750 kg) + Chariot élévateur (Clark) 3700 kg";
+  return X;
+}
+
+let S;
+try{ S = JSON.parse(localStorage.getItem(CLE)) || defaut(); if(!S.verdicts) S.verdicts = defaut().verdicts; }
+catch(e){ S = exemple(); }
+(function migrer(){
+  const d = defaut();
+  ["gen","car","ind","cap","bj","photos","e0","exc","verdicts","conc","fluage","verif"].forEach(k=>{ if(S[k]===undefined) S[k]=d[k]; });
+  if(S.car.d===undefined||S.car.d===null||S.car.d==="") S.car.d = S.car.e;
+  if(!Array.isArray(S.audit)) S.audit = [];
+  if(S.operateur===undefined) S.operateur = "";
+  if(S.cfgModifieLe===undefined) S.cfgModifieLe = "";
+})();
+
+let saveT;
+function save(){ clearTimeout(saveT); saveT = setTimeout(()=>{ try{ localStorage.setItem(CLE, JSON.stringify(S)); }catch(e){} }, 250); }
+
+function getPath(o,p){ return p.split(".").reduce((a,k)=>a==null?a:a[k], o); }
+function setPath(o,p,v){ const ks=p.split("."); const last=ks.pop(); let t=o; for(const k of ks){ if(t[k]===undefined) t[k]={}; t=t[k]; } t[last]=v; }
+function num(v){ const n = parseFloat(v); return isFinite(n)? n : null; }
+function fmt(n, dec){
+  if(n===null || n===undefined || isNaN(n)) return "";
+  return n.toLocaleString("fr-FR", {maximumFractionDigits: dec===undefined?2:dec});
+}
+function fmtKg(n){ return (n===null||isNaN(n)) ? "" : n.toLocaleString("fr-FR",{maximumFractionDigits:0}); }
+function moitieE(){ return num(S.car.e)/2; }
+function cfgMetro(){
+  return { max:num(S.car.max), min:num(S.car.min), e:num(S.car.e), d:num(S.car.d)||num(S.car.e),
+    classe:S.car.classe, nbAppui:num(S.car.nbAppui), typeInstrument:S.car.typeInstrument||S.car.categorie||"",
+    typeVerification:(S.verif&&S.verif.type)||"", reference:(S.verif&&S.verif.ref)||"" };
+}
+function mpe(load){ const emt = window.Metrologie.emtPour(cfgMetro(), load); return emt? emt.valeur : null; }
+function refLabel(id){ const r = window.Metrologie.reference(id); return r? r.label : (id||""); }
+function fmtDate(iso){ try{ return new Date(iso).toLocaleString("fr-FR"); }catch(e){ return iso||""; } }
+function journaliser(e){
+  S.audit.push({ts:new Date().toISOString(), utilisateur:S.operateur||"—", type:e.type,
+    cible:e.cible, avant:(e.avant===undefined?"":e.avant), apres:(e.apres===undefined?"":e.apres),
+    reference:(S.verif&&S.verif.ref)||""});
+  if(S.audit.length>500) S.audit.splice(0, S.audit.length-500);
+  save(); rendreAudit();
+}
+function dateFr(iso){
+  if(!iso) return "";
+  const p = iso.split("-");
+  if(p.length!==3) return iso;
+  const mois=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+  return parseInt(p[2]) + " " + (mois[parseInt(p[1])-1]||"") + " " + p[0];
+}
+function esc(t){ return (t==null?"":String(t)).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+
+function lierChamps(){
+  $$("[data-path]").forEach(el=>{
+    const v = getPath(S, el.dataset.path);
+    el.value = (v===undefined||v===null)? "" : v;
+    const maj = ()=>{
+      let val = el.value;
+      if(el.type==="number") val = val===""? "" : parseFloat(val);
+      const avant = getPath(S, el.dataset.path);
+      if(String(avant)===String(val)) return;
+      const p = el.dataset.path;
+      const type = (p.indexOf("car.")===0||p.indexOf("verif.")===0||p==="operateur") ? "config" : "saisie";
+      journaliser({type:type, cible:p, avant:avant, apres:val});
+      if(type==="config") S.cfgModifieLe = new Date().toISOString();
+      setPath(S, p, val);
+      save(); calculerTout();
+    };
+    el.addEventListener("input", maj);
+    el.addEventListener("change", maj);
+  });
+  $$("[data-verdict]").forEach(el=>{
+    el.value = S.verdicts[el.dataset.verdict] || "auto";
+    el.addEventListener("change", ()=>{
+      const avant = S.verdicts[el.dataset.verdict];
+      S.verdicts[el.dataset.verdict] = el.value;
+      journaliser({type:"verdict", cible:"verdicts."+el.dataset.verdict, avant:avant, apres:el.value});
+      save(); calculerTout();
+    });
+  });
+}
+
+const CFG = {
+  tares:{arr:()=>S.tares, tab:"#tabTares", cols:[
+      {k:"des", t:"text", ph:()=>t("ph.des")}, {k:"I", t:"num", ph:()=>t("ph.kg")}, {k:"dL", t:"num", ph:()=>t("ph.kg")}],
+      calc:["reel"], def:()=>({des:"", I:"", dL:""})},
+  exact:{arr:()=>S.exact, tab:"#tabExact", cols:[
+      {k:"L",t:"num",ph:()=>t("ph.kg")},{k:"Id",t:"num",ph:()=>t("ph.kg")},{k:"Ic",t:"num",ph:()=>t("ph.kg")},{k:"dLd",t:"num",ph:()=>t("ph.kg")},{k:"dLc",t:"num",ph:()=>t("ph.kg")}],
+      calc:["Ed","Ec_c","Ecd","Ecc","emt"], def:()=>({L:"",Id:"",Ic:"",dLd:"",dLc:""})},
+  exc:{arr:()=>S.exc.rows, tab:"#tabExc", cols:[
+      {k:"pos",t:"text",ph:()=>t("ph.pos")},{k:"I",t:"num",ph:()=>t("ph.kg")},{k:"dL",t:"num",ph:()=>t("ph.kg")}],
+      calc:["E","Ec","emt"], def:()=>({pos:"",I:"",dL:""})},
+  mob:{arr:()=>S.mob, tab:"#tabMob", cols:[
+      {k:"L",t:"num",ph:()=>t("ph.kg")},{k:"I1",t:"num",ph:()=>t("ph.kg")},{k:"ret",t:"num",ph:()=>t("ph.kg")},{k:"aj",t:"num",ph:()=>t("ph.kg")},{k:"sup",t:"num",ph:()=>t("ph.kg")},{k:"I2",t:"num",ph:()=>t("ph.kg")}],
+      calc:["diff"], def:()=>({L:"",I1:"",ret:"",aj:"",sup:"",I2:""})},
+  fid1:{arr:()=>S.fid1, tab:"#tabFid1", cols:[{k:"n",t:"text",ph:()=>t("ph.pos")},{k:"I",t:"num",ph:()=>t("ph.kg")},{k:"dL",t:"num",ph:()=>t("ph.kg")}],
+      calc:["P","emt"], def:()=>({n:"",I:"",dL:""})},
+  fid2:{arr:()=>S.fid2, tab:"#tabFid2", cols:[{k:"n",t:"text",ph:()=>t("ph.pos")},{k:"I",t:"num",ph:()=>t("ph.kg")},{k:"dL",t:"num",ph:()=>t("ph.kg")}],
+      calc:["P","emt"], def:()=>({n:"",I:"",dL:""})},
+  flu:{arr:()=>S.flu, tab:"#tabFlu", cols:[{k:"L",t:"num",ph:()=>t("ph.kg")},{k:"t",t:"text",ph:()=>t("ph.min")},{k:"I",t:"num",ph:()=>t("ph.kg")},{k:"dL",t:"num",ph:()=>t("ph.kg")}],
+      calc:["P","dP"], def:()=>({L:"",t:"",I:"",dL:""})},
+  moy:{arr:()=>S.moyens, tab:"#tabMoy", cols:[{k:null,t:"text",ph:()=>t("ph.moy"), large:true}],
+      calc:[], def:()=>"", texte:true}
+};
+
+function rendreTableaux(){
+  Object.keys(CFG).forEach(key=>{
+    const cfg = CFG[key];
+    const tb = $(cfg.tab+" tbody");
+    tb.innerHTML = "";
+    const arr = cfg.arr();
+    arr.forEach((row,i)=>{
+      const tr = document.createElement("tr");
+      cfg.cols.forEach(c=>{
+        const td = document.createElement("td");
+        if(c.large) td.style.textAlign = "left";
+        const inp = document.createElement("input");
+        inp.type = c.t==="num" ? "number" : "text";
+        if(c.ph) inp.placeholder = typeof c.ph==="function"? c.ph() : c.ph;
+        inp.style.textAlign = c.large? "left" : "center";
+        inp.value = cfg.texte? row : (row[c.k] ?? "");
+        inp.addEventListener("input", ()=>{
+          if(cfg.texte) arr[i] = inp.value;
+          else row[c.k] = c.t==="num" ? (inp.value===""? "" : parseFloat(inp.value)) : inp.value;
+          save(); calculerTout();
+        });
+        td.appendChild(inp); tr.appendChild(td);
+      });
+      cfg.calc.forEach(k=>{
+        const td = document.createElement("td");
+        td.className = "calc"; td.dataset.k = key+"."+k; td.dataset.i = i;
+        tr.appendChild(td);
+      });
+      const tds = document.createElement("td");
+      tds.className = "suppr";
+      const btn = document.createElement("button");
+      btn.className = "del"; btn.innerHTML = "×"; btn.title = t("btn.del");
+      btn.onclick = ()=>{ arr.splice(i,1); save(); rendreTableaux(); calculerTout(); };
+      tds.appendChild(btn); tr.appendChild(tds);
+      tb.appendChild(tr);
+    });
+  });
+}
+function ajoutLigne(key){
+  const cfg = CFG[key];
+  cfg.arr().push(cfg.def());
+  save(); rendreTableaux(); calculerTout();
+  const tb = $(cfg.tab+" tbody");
+  if(tb.lastElementChild) tb.lastElementChild.querySelector("input").focus();
+}
+
+function E0(){
+  return window.Metrologie.erreurE0(num(S.e0.I), num(S.e0.L), moitieE(), num(S.e0.dL));
+}
+function setCalc(key, i, val, hors, source){
+  const td = document.querySelector('td[data-k="'+key+'"][data-i="'+i+'"]');
+  if(!td) return;
+  td.textContent = (val===null||val===undefined||isNaN(val))? "" : fmt(val, 2).replace(/,00$/,"");
+  td.classList.toggle("hors", !!hors);
+  if(source!==undefined) td.title = source||"";
+}
+
+function calculerTout(){
+  const M = window.Metrologie;
+  const cfg = cfgMetro();
+  const etat = M.verifierConfiguration(cfg);
+  const incomplet = !etat.complete;
+  const e0v = M.erreurE0(num(S.e0.I), num(S.e0.L), moitieE(), num(S.e0.dL));
+  $(".res-e0").value = e0v===null? "" : fmt(e0v,0)+" kg";
+  $("#f10e").textContent = fmtKg(10*num(S.car.e));
+  const emtMax = mpe(num(S.car.max));
+  $("#fPortee").innerHTML = tf("fp", fmtKg(num(S.car.max)), fmtKg(num(S.car.max)/(num(S.car.e)||1)), fmt(moitieE(),2), emtMax===null?"\u2014":fmtKg(emtMax));
+
+  const bande = $("#cfgEtat");
+  if(incomplet){
+    bande.style.display = "block";
+    bande.textContent = tf("cfg.banner", etat.manquants.map(m=>t(m.cle)).join(", "));
+  } else bande.style.display = "none";
+
+  S.tares.forEach((r,i)=>{
+    setCalc("tares.reel", i, M.tareReelle(num(r.I), moitieE(), num(r.dL)));
+  });
+
+  let jExact = null;
+  S.exact.forEach((r,i)=>{
+    const L=num(r.L), he=moitieE();
+    const Ed = M.erreurE(num(r.Id), L, he, num(r.dLd));
+    const Ec_ = M.erreurE(num(r.Ic), L, he, num(r.dLc));
+    const Edd = M.erreurCorrigee(Ed, e0v), Ecc = M.erreurCorrigee(Ec_, e0v);
+    const lim = incomplet? null : M.limiteTest(cfg, "exactitude", L);
+    const emt = lim? lim.limite : null;
+    const jd = (emt!==null)? M.evaluer(Edd, emt) : null;
+    const jc = (emt!==null)? M.evaluer(Ecc, emt) : null;
+    setCalc("exact.Ed", i, Ed); setCalc("exact.Ec_c", i, Ec_);
+    setCalc("exact.Ecd", i, Edd, jd===false, lim&&lim.source);
+    setCalc("exact.Ecc", i, Ecc, jc===false, lim&&lim.source);
+    setCalc("exact.emt", i, emt, false, lim&&(lim.libelle+" \u2014 "+lim.source));
+    if(jd===false||jc===false) jExact = false;
+    else if((jd===true||jc===true) && jExact===null) jExact = true;
+  });
+
+  const Lexc = num(S.exc.L);
+  let jExc = null;
+  S.exc.rows.forEach((r,i)=>{
+    const I=num(r.I), dL=num(r.dL), he=moitieE();
+    const E = M.erreurE(I, Lexc, he, dL);
+    const Ec = M.erreurCorrigee(E, e0v);
+    const lim = incomplet? null : M.limiteTest(cfg, "excentration", Lexc);
+    const emt = lim? lim.limite : null;
+    const j = (emt!==null)? M.evaluer(Ec, emt) : null;
+    setCalc("exc.E", i, E); setCalc("exc.Ec", i, Ec, j===false, lim&&lim.source);
+    setCalc("exc.emt", i, emt, false, lim&&(lim.libelle+" \u2014 "+lim.source));
+    if(j===false) jExc = false;
+    else if(j===true && jExc===null) jExc = true;
+  });
+
+  const excNote = $("#excNote");
+  if(incomplet || !excNote) excNote.innerHTML = "";
+  else {
+    const ce = M.chargeExcentration(cfg);
+    const emtLexc = mpe(Lexc);
+    excNote.innerHTML = tf("exc.note",
+      ce? fmtKg(ce.charge):"\u2014", ce? esc(ce.clause):"",
+      fmtKg(Lexc), emtLexc===null?"\u2014":fmtKg(emtLexc));
+  }
+
+  const limMob = incomplet? null : M.limiteTest(cfg, "mobilite");
+  let jMob = null;
+  S.mob.forEach((r,i)=>{
+    const I1=num(r.I1), I2=num(r.I2);
+    const diff = (I1===null||I2===null)? null : I2 - I1;
+    setCalc("mob.diff", i, diff, limMob && diff!==null && diff<=0, limMob&&limMob.source);
+    if(limMob && diff!==null){
+      if(diff>0){ if(jMob===null) jMob = true; }
+      else jMob = false;
+    }
+  });
+
+  function serieFid(arr, tbl, resDiv){
+    let Pmin=Infinity, Pmax=-Infinity, emtRef=null, j=null;
+    arr.forEach((r,i)=>{
+      const I=num(r.I);
+      const P = M.chargeReelleP(I, moitieE(), num(r.dL));
+      const lim = incomplet? null : M.limiteTest(cfg, "fidelite", I);
+      const emt = lim? lim.limite : null;
+      if(P!==null){ Pmin=Math.min(Pmin,P); Pmax=Math.max(Pmax,P); }
+      if(emt!==null) emtRef=emt;
+      setCalc(tbl+".P", i, P); setCalc(tbl+".emt", i, emt, false, lim&&(lim.libelle+" \u2014 "+lim.source));
+    });
+    const et = (Pmax===-Infinity)? null : Pmax-Pmin;
+    const jSerie = (et===null||emtRef===null)? null : M.evaluer(et, emtRef);
+    if(jSerie===false) j=false; else if(jSerie===true) j=true;
+    $(resDiv).innerHTML = (et===null)? "" :
+      tf("fid.res", fmt(et,0), emtRef===null?"\u2014":fmt(emtRef,0))+" <b style=\"color:"+(jSerie===false?"var(--ko)":"var(--ok)")+"\">"+(jSerie===false?t("fid.ko"):t("fid.ok"))+"</b>";
+    return {etendue:et, emt:emtRef, j:j};
+  }
+  const f1 = serieFid(S.fid1, "fid1", "#resFid1");
+  const f2 = serieFid(S.fid2, "fid2", "#resFid2");
+  let jFid = null;
+  if(f1.j===false||f2.j===false) jFid = false;
+  else if(f1.j===true||f2.j===true) jFid = true;
+
+  const limFlu = incomplet? null : M.limiteTest(cfg, "fluage");
+  const limFluV = limFlu? limFlu.limite : null;
+  const limFluV15 = limFlu? limFlu.limite15 : null;
+  const dPs = [];
+  S.flu.forEach((r,i)=>{
+    const L=num(r.L);
+    const P = M.chargeReelleP(num(r.I), moitieE(), num(r.dL));
+    const dP = M.variationFluage(P, L);
+    dPs.push(dP);
+    setCalc("flu.P", i, P); setCalc("flu.dP", i, dP, dP!==null && limFluV!==null && dP>limFluV, limFlu&&limFlu.source);
+  });
+  /* Conditions OIML R 76-1 §3.9.4.1 / R 76-2 — méthode du modèle OAM (p.8) :
+     variations calculées sur les ΔP du tableau. */
+  function idxFlu(lbl, defaut){ const i = S.flu.findIndex(r=>String(r.t||"").indexOf(lbl)>-1); return i>-1? i : defaut; }
+  const dP0  = dPs[idxFlu("00", 0)] !== undefined ? dPs[idxFlu("00", 0)] : null;
+  const dP15 = dPs[idxFlu("15", 2)] !== undefined ? dPs[idxFlu("15", 2)] : null;
+  const dP30 = dPs[idxFlu("30", S.flu.length-1)] !== undefined ? dPs[idxFlu("30", S.flu.length-1)] : null;
+  const v0030 = (dP0!==null && dP30!==null)? Math.abs(dP30-dP0) : null;
+  const v1530 = (dP15!==null && dP30!==null)? Math.abs(dP30-dP15) : null;
+  const jA = (v0030!==null && limFluV!==null)? M.evaluer(v0030, limFluV) : null;
+  const jB = (v1530!==null && limFluV15!==null)? M.evaluer(v1530, limFluV15) : null;
+  let jFlu = null;
+  if(jA===false||jB===false) jFlu = false;
+  else if(jA===true && jB===true) jFlu = true;
+  $("#resFlu").innerHTML = (v0030===null && v1530===null)? "" :
+    tf("flu.res", v0030===null?"\u2014":fmt(v0030,0), limFluV===null?"\u2014":fmt(limFluV,0), v1530===null?"\u2014":fmt(v1530,0), limFluV15===null?"\u2014":fmt(limFluV15,0))
+    + " <b style=\"color:"+((jA===false||jB===false)?"var(--ko)":"var(--ok)")+"\">"+((jA===false||jB===false)?t("fid.ko"):t("fid.ok"))+"</b>";
+
+  function vBadge(id, autoOk, force, detail){
+    const el = $(id);
+    if(autoOk===null){
+      el.innerHTML = "<span class=\"verdict v-inc\">"+t("v.inc")+"</span><span class=\"mini\" style=\"margin-left:8px\">"+detail+"</span>";
+      return null;
+    }
+    const ok = force==="succes"? true : force==="echec"? false : autoOk;
+    el.innerHTML = "<span class=\"verdict "+(ok?"v-ok":"v-ko")+"\">"+(ok?t("v.ok"):t("v.ko"))+"</span><span class=\"mini\" style=\"margin-left:8px\">"+detail+"</span>";
+    return ok;
+  }
+  const vExc = S.verdicts.excentration, vMob = S.verdicts.mobilite, vFid = S.verdicts.fidelite, vFlu = S.verdicts.fluage;
+  const rExact = vBadge("#verdictExact", jExact, "auto", t("v.exact.d"));
+  const rExc = vBadge("#verdictExc", jExc, vExc, t("v.exc.d"));
+  const rMob = vBadge("#verdictMob", jMob, vMob, t("v.mob.d"));
+  const rFid = vBadge("#verdictFid", jFid, vFid, t("v.fid.d"));
+  const rFlu = vBadge("#verdictFlu", jFlu, vFlu, t("v.flu.d"));
+  window._verdicts = {exact:rExact, excentration:rExc, mobilite:rMob, fidelite:rFid, fluage:rFlu};
+  window._regles = incomplet? null : M.resumeRegles(cfg);
+
+  const dyn = $("#calcDyn");
+  if(dyn) dyn.innerHTML = window._regles?
+    (esc(window._regles.reference)+" \u2014 "+window._regles.emtRanges.map(p=>esc(p.enE)+" ("+fmtKg(p.emt)+" kg) : "+fmtKg(p.de)+"\u2013"+fmtKg(p.a)+" kg").join(" \u2022 "))
+    : t("v.inc");
+  const calcRef = $("#calcRef");
+  if(calcRef) calcRef.textContent = window._regles? " \u2014 "+window._regles.reference : "";
+
+  let parties = ["E0="+(e0v===null?"\u2014":fmtKg(e0v))];
+  if(jExact!==null) parties.push("exact: "+(jExact?"conforme":"non conforme"));
+  if(jExc!==null) parties.push("excentration: "+(jExc?"conforme":"non conforme"));
+  if(jMob!==null) parties.push("mobilite: "+(jMob?"conforme":"non conforme"));
+  if(jFid!==null) parties.push("fidelite: "+(jFid?"conforme":"non conforme")+" (etendues "+(f1.etendue===null?"\u2014":fmtKg(f1.etendue))+"/"+(f2.etendue===null?"\u2014":fmtKg(f2.etendue))+", EMT "+(f1.emt===null?"\u2014":fmtKg(f1.emt))+")");
+  if(jFlu!==null) parties.push("fluage: "+(jFlu?"conforme":"non conforme")+" (\u0394P(00\u219230) \u2264 "+(limFluV===null?"\u2014":fmtKg(limFluV))+" kg ; \u0394P(15\u219230) \u2264 "+(limFluV15===null?"\u2014":fmtKg(limFluV15))+" kg)");
+  window._resumeCalc = parties.join(" ; ")+" ; ref="+(window._regles? window._regles.reference : "\u2014");
+
+  rendreConfigPage();
+  rendreAudit();
+  construireRapport();
+}
+
+/* ---------- page configuration métrologique ---------- */
+function rendreConfigPage(){
+  const M = window.Metrologie;
+  const cfg = cfgMetro();
+  const etat = M.verifierConfiguration(cfg);
+  const c = S.car, v = S.verif||{};
+  function ligne(k, val){ return "<tr><td class=\"g\" style=\"text-align:left\">"+esc(t(k))+"</td><td>"+esc(val===""?"\u2014":val)+"</td></tr>"; }
+  let h = "";
+  h += "<h3 style=\"color:var(--bleu);margin:10px 0 6px\">"+t("cfg.tech")+"</h3><table class=\"edt flow\"><tbody>";
+  h += ligne("car.max", fmtKg(num(c.max))+" kg");
+  h += ligne("car.min", fmtKg(num(c.min))+" kg");
+  h += ligne("car.e", fmt(num(c.e),2)+" kg");
+  h += ligne("car.d", fmt(num(c.d),2)+" kg");
+  h += ligne("car.classe", c.classe||"");
+  h += ligne("car.typeInstr", c.typeInstrument||c.categorie||"");
+  h += ligne("car.nbAppui", c.nbAppui||"");
+  h += ligne("car.verif.type", v.type==="service"? t("cfg.v.serv") : v.type==="initiale"? t("cfg.v.init") : "");
+  h += ligne("car.verif.ref", refLabel(v.ref));
+  h += ligne("cfg.modif", S.cfgModifieLe? fmtDate(S.cfgModifieLe) : t("cfg.jamais"));
+  h += "</tbody></table>";
+  if(!etat.complete){
+    h += "<div style=\"background:#fbe0e0;color:var(--ko);border-radius:8px;padding:10px 14px;font-weight:600;margin-top:10px\">"+tf("cfg.banner", etat.manquants.map(m=>t(m.cle)).join(", "))+"</div>";
+  } else {
+    const regles = M.resumeRegles(cfg);
+    h += "<h3 style=\"color:var(--bleu);margin:14px 0 6px\">"+t("cfg.plages")+"</h3><table class=\"edt flow\"><thead><tr><th>"+t("cfg.plage")+"</th><th>"+t("cfg.emt")+"</th><th>"+t("cfg.enE")+"</th><th style=\"text-align:left\">"+t("cfg.src")+"</th></tr></thead><tbody>"
+      + regles.emtRanges.map(p=>"<tr><td>"+fmtKg(p.de)+" \u2013 "+fmtKg(p.a)+"</td><td>"+fmtKg(p.emt)+"</td><td>"+esc(p.enE)+"</td><td class=\"g\" style=\"text-align:left;font-size:10px\">"+esc(p.source)+"</td></tr>").join("")
+      + "</tbody></table>";
+    const Lexc = num(S.exc.L) || cfg.max;
+    const essais = [
+      ["exactitude", cfg.max],
+      ["excentration", Lexc],
+      ["fidelite", cfg.max],
+      ["fluage", cfg.max],
+      ["mobilite", cfg.max]
+    ];
+    h += "<h3 style=\"color:var(--bleu);margin:14px 0 6px\">"+t("cfg.lim")+"</h3><table class=\"edt flow\"><thead><tr><th>"+t("cfg.test")+"</th><th>"+t("cfg.limite")+"</th><th style=\"text-align:left\">"+t("cfg.src")+"</th></tr></thead><tbody>"
+      + essais.map(e2=>{ const l = M.limiteTest(cfg, e2[0], e2[1]);
+        return "<tr><td>"+esc(e2[0])+"</td><td>"+(l? esc(l.libelle)+" "+(e2[1]!==null?"[m="+fmtKg(e2[1])+" kg]":"") : "\u2014")+"</td><td class=\"g\" style=\"text-align:left;font-size:10px\">"+(l? esc(l.source):"\u2014")+"</td></tr>"; }).join("")
+      + "</tbody></table>";
+  }
+  h += "<h3 style=\"color:var(--bleu);margin:14px 0 6px\">"+t("cfg.form")+"</h3>"
+    + "<div class=\"formule\">E\u2080 = I\u2080 \u2212 L\u2080 + \u00bde \u2212 \u0394L\u2080 &nbsp;;&nbsp; E = I \u2212 L + \u00bde \u2212 \u0394L &nbsp;;&nbsp; Ec = E \u2212 E\u2080<br>P = I + \u00bde \u2212 \u0394L &nbsp;;&nbsp; \u0394P = |P \u2212 L|</div>";
+  $("#cfgPage").innerHTML = h;
+}
+
+/* ---------- journal d'audit ---------- */
+function rendreAudit(){
+  const tb = $("#tabAudit tbody"); if(!tb) return;
+  tb.innerHTML = "";
+  if(!S.audit.length){
+    const tr = document.createElement("tr");
+    tr.innerHTML = "<td colspan=\"7\" class=\"mini\">"+t("audit.vide")+"</td>";
+    tb.appendChild(tr); return;
+  }
+  S.audit.slice().reverse().forEach(e=>{
+    const tr = document.createElement("tr");
+    tr.innerHTML = "<td style=\"white-space:nowrap\">"+esc(fmtDate(e.ts))+"</td><td>"+esc(e.utilisateur||"")+"</td>"
+      + "<td>"+esc(t("audit.t."+e.type))+"</td><td>"+esc(e.cible||"")+"</td>"
+      + "<td>"+esc(String(e.avant==null?"":e.avant))+"</td><td>"+esc(String(e.apres==null?"":e.apres))+"</td>"
+      + "<td class=\"g\" style=\"font-size:10px\">"+esc(refLabel(e.reference))+"</td>";
+    tb.appendChild(tr);
+  });
+}
+function viderAudit(){
+  if(!confirm(t("audit.conf"))) return;
+  S.audit = []; save(); rendreAudit();
+}
+function journaliserCalcul(){
+  if(!window._resumeCalc) return;
+  const last = S.audit[S.audit.length-1];
+  if(last && last.type==="calcul" && last.apres===window._resumeCalc) return;
+  journaliser({type:"calcul", cible:"rapport", avant:"", apres:window._resumeCalc});
+}
+
+/* ---------- dossier (archives) ---------- */
+const CLEARCH = "rapportOAM_archives_v1";
+function archives(){ try{ return JSON.parse(localStorage.getItem(CLEARCH)) || []; }catch(e){ return []; } }
+function sauverArchives(a){ try{ localStorage.setItem(CLEARCH, JSON.stringify(a)); }catch(e){} }
+function archiverRapport(){
+  const a = archives();
+  a.push({id:Date.now(), date:new Date().toISOString(),
+    titre:(S.gen.titreInstrument||S.gen.marque||"\u2014"), demandeur:(S.gen.demandeur||""),
+    snapshot:JSON.parse(JSON.stringify(S))});
+  sauverArchives(a); rendreDossier();
+}
+function ouvrirDossier(){ document.body.classList.add("dossier"); rendreDossier(); }
+function fermerDossier(){ document.body.classList.remove("dossier"); }
+function rendreDossier(){
+  const a = archives(); const el = $("#dosListe"); if(!el) return;
+  if(!a.length){ el.innerHTML = "<p class=\"mini\">"+t("dos.vide")+"</p>"; return; }
+  el.innerHTML = a.slice().reverse().map(x=>
+    "<div style=\"border:1px solid #dfe6ee;border-radius:8px;padding:8px 12px;margin:6px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap\">"
+    +"<b style=\"flex:1;min-width:160px\">"+esc(x.titre)+"</b><span class=\"mini\">"+esc(x.demandeur||"")+"</span><span class=\"mini\" style=\"white-space:nowrap\">"+esc(fmtDate(x.date))+"</span>"
+    +"<button class=\"btn btn-bl\" onclick=\"ouvrirArchive("+x.id+")\">"+t("dos.ouvrir")+"</button>"
+    +"<button class=\"btn btn-gr\" onclick=\"exporterArchive("+x.id+")\">"+t("dos.exporter")+"</button>"
+    +"<button class=\"btn btn-rouge\" onclick=\"supprimerArchive("+x.id+")\">"+t("dos.supprimer")+"</button></div>").join("");
+}
+function ouvrirArchive(id){
+  const x = archives().find(y=>y.id===id); if(!x) return;
+  if(!confirm(t("dos.conf.ouvrir"))) return;
+  S = JSON.parse(JSON.stringify(x.snapshot));
+  try{ localStorage.setItem(CLE, JSON.stringify(S)); }catch(e){}
+  fermerDossier(); location.reload();
+}
+function exporterArchive(id){
+  const x = archives().find(y=>y.id===id); if(!x) return;
+  const el = document.createElement("a");
+  el.href = URL.createObjectURL(new Blob([JSON.stringify(x.snapshot,null,2)], {type:"application/json"}));
+  el.download = "archive-rapport-"+x.id+".json"; el.click();
+}
+function supprimerArchive(id){
+  if(!confirm(t("dos.conf.suppr"))) return;
+  sauverArchives(archives().filter(y=>y.id!==id)); rendreDossier();
+}
+
+/* ---------- photos ---------- */
+$$("[data-photo]").forEach(inp=>{
+  inp.addEventListener("change", ()=>{
+    const f = inp.files[0]; if(!f) return;
+    const rd = new FileReader();
+    rd.onload = ev=>{
+      const img = new Image();
+      img.onload = ()=>{
+        const MAXD = 900;
+        let w=img.width, h=img.height;
+        if(Math.max(w,h)>MAXD){ const r=MAXD/Math.max(w,h); w=Math.round(w*r); h=Math.round(h*r); }
+        const cv=document.createElement("canvas"); cv.width=w; cv.height=h;
+        cv.getContext("2d").drawImage(img,0,0,w,h);
+        S.photos[inp.dataset.photo] = cv.toDataURL("image/jpeg", 0.82);
+        save(); apercuPhotos(); construireRapport();
+      };
+      img.src = ev.target.result;
+    };
+    rd.readAsDataURL(f);
+  });
+});
+function apercuPhotos(){
+  const c = $("#apPhotos"); c.innerHTML = "";
+  Object.keys(S.photos).forEach(k=>{
+    const d = document.createElement("div");
+    d.style.cssText = "text-align:center;font-size:11px";
+    d.innerHTML = "<img src=\""+S.photos[k]+"\" style=\"height:60px;border:1px solid #ccc;border-radius:6px\"><br><a href=\"#\" data-sup=\""+k+"\">"+t("btn.retirer")+"</a>";
+    d.querySelector("a").onclick = e=>{ e.preventDefault(); delete S.photos[k]; save(); apercuPhotos(); construireRapport(); };
+    c.appendChild(d);
+  });
+}
+
+/* ---------- construction du rapport PDF ---------- */
+function imgHTML(cle, cap){
+  const v = S.photos[cle];
+  if(!v) return "";
+  return "<div class=\"fig\"><img src=\""+v+"\"><div class=\"cap\">"+esc(cap)+"</div></div>";
+}
+function croix(ok){
+  if(ok===null || ok===undefined) return "<b>"+esc(t("rap.incomplet"))+"</b>";
+  return "<span class=\"case "+(ok?"croix":"")+"\"></span> Succès. &nbsp; <span class=\"case "+(ok?"":"croix")+"\" style=\"opacity:.35\"></span> Échec.";
+}
+function construireRapport(){
+  const V = window._verdicts || {exact:true,excentration:true,mobilite:true,fidelite:true,fluage:true};
+  const g=S.gen, c=S.car, ind=S.ind, cap=S.cap, bj=S.bj;
+  const e0v = E0()||0, he = moitieE();
+  const titre = g.titreInstrument || ("PONT-BASCULE ÉLECTRONIQUE " + (c.dim||""));
+  const designation = c.designation || titre;
+  const nb = num(c.nbAppui)||0;
+
+  const taresRows = S.tares.map(r=>{
+    const I=num(r.I), dL=num(r.dL);
+    const reel = (I===null||dL===null)? null : I + he - dL;
+    return "<tr><td class=\"g\">"+esc(r.des)+"</td><td>"+fmtKg(I)+"</td><td>"+fmtKg(dL)+"</td><td>"+fmtKg(reel)+"</td></tr>";
+  }).join("");
+
+  const exactRows = S.exact.map(r=>{
+    const L=num(r.L), Id=num(r.Id), Ic=num(r.Ic), dLd=num(r.dLd), dLc=num(r.dLc);
+    const Ed=(Id===null||L===null||dLd===null)? null : Id-L+he-dLd;
+    const Ec_=(Ic===null||L===null||dLc===null)? null : Ic-L+he-dLc;
+    const Edd=Ed===null?null:Ed-e0v, Ecc=Ec_===null?null:Ec_-e0v;
+    const emt=L===null?null:mpe(L);
+    return "<tr><td>"+fmtKg(L)+"</td><td>"+fmtKg(Id)+"</td><td>"+fmtKg(Ic)+"</td><td>"+fmtKg(dLd)+"</td><td>"+fmtKg(dLc)+"</td>"
+      +"<td>"+(Ed===null?"":fmtKg(Ed))+"</td><td>"+(Ec_===null?"":fmtKg(Ec_))+"</td><td>"+(Edd===null?"":fmtKg(Edd))+"</td><td>"+(Ecc===null?"":fmtKg(Ecc))+"</td><td>"+fmtKg(emt)+"</td></tr>";
+  }).join("");
+
+  const excRows = S.exc.rows.map(r=>{
+    const I=num(r.I), dL=num(r.dL), L=num(S.exc.L);
+    const E=(I===null||L===null||dL===null)?null:I-L+he-dL;
+    const Ec=E===null?null:E-e0v;
+    return "<tr><td>"+fmtKg(L)+"</td><td>"+esc(r.pos)+"</td><td>"+fmtKg(I)+"</td><td>"+fmtKg(dL)+"</td><td>"+(E===null?"":fmtKg(E))+"</td><td>"+(Ec===null?"":fmtKg(Ec))+"</td><td>"+(L===null?"":fmtKg(mpe(L)))+"</td></tr>";
+  }).join("");
+
+  const mobRows = S.mob.map(r=>{
+    const I1=num(r.I1), I2=num(r.I2);
+    return "<tr><td>"+fmtKg(num(r.L))+"</td><td>"+fmtKg(I1)+"</td><td>"+fmtKg(num(r.ret))+"</td><td>"+fmtKg(num(r.aj))+"</td><td>"+fmtKg(num(r.sup))+"</td><td>"+fmtKg(I2)+"</td><td>"+((I1===null||I2===null)?"":fmtKg(I2-I1))+"</td></tr>";
+  }).join("");
+
+  function fidRows(arr){
+    return arr.map(r=>{
+      const I=num(r.I), dL=num(r.dL);
+      const P=(I===null||dL===null)?null:I+he-dL;
+      return "<tr><td>"+esc(r.n)+"</td><td>"+fmtKg(I)+"</td><td>"+fmtKg(dL)+"</td><td>"+(P===null?"":fmtKg(P))+"</td><td>"+(I===null?"":fmtKg(mpe(I)))+"</td></tr>";
+    }).join("");
+  }
+  function etendue(arr){
+    const Ps = arr.map(r=>{ const I=num(r.I), dL=num(r.dL); return (I===null||dL===null)?null:I+he-dL; }).filter(v=>v!==null);
+    return Ps.length? Math.max.apply(null,Ps)-Math.min.apply(null,Ps) : null;
+  }
+  const et1 = etendue(S.fid1), et2 = etendue(S.fid2);
+
+  const fluRows = S.flu.map(r=>{
+    const I=num(r.I), dL=num(r.dL), L=num(r.L);
+    const P=(I===null||dL===null)?null:I+he-dL;
+    const dP=(P===null||L===null)?null:Math.abs(P-L);
+    return "<tr><td>"+fmtKg(L)+"</td><td>"+esc(r.t)+"</td><td>"+fmtKg(I)+"</td><td>"+fmtKg(dL)+"</td><td>"+(P===null?"":fmtKg(P))+"</td><td>"+(dP===null?"":fmtKg(dP))+"</td></tr>";
+  }).join("");
+
+  const moyens = S.moyens.filter(m=>m && m.trim()).map(m=>"<li>"+esc(m)+"</li>").join("");
+
+  function entete(){
+    return "<div class=\"entete-rp\">"
+      + "<div class=\"ar\"><div>الجمهورية الجزائرية الديمقراطية الشعبية</div><div style=\"font-size:11px;font-weight:400\">وزارة الصناعة<br>الديوان الجزائري للقياس<br>ملحقة ولاية "+esc(g.wilaya||"…")+"</div></div>"
+      + "<div class=\"cadre-logo\">"+(S.photos.logo?"<img class=\"logo-rp\" src=\""+S.photos.logo+"\">":"LOGO")+"</div>"
+      + "<div class=\"fr\"><div>RÉPUBLIQUE ALGÉRIENNE DÉMOCRATIQUE ET POPULAIRE</div>"
+      + "<div style=\"font-weight:400\">Ministère de l'Industrie<br>OFFICE ALGÉRIEN DE MÉTROLOGIE<br>ANNEXE DE LA WILAYA "+esc((g.wilaya||"…").toUpperCase())+"</div></div>"
+      + "</div>";
+  }
+  function pied(n){ return "<div class=\"pied\">Page "+n+"/8</div>"; }
+
+  const description = "Le pont bascule de marque "+esc(g.marque||"—")+" et de classe de précision "+esc(cap.classe||"—")+" est un pont bascule électronique destiné pour le pesage des poids lourds allant jusqu'à "+fmtKg(num(c.max)/1000)+" tonnes ; il est muni d'un afficheur "+esc(ind.type||"—")+" ; sa plateforme de dimension "+esc(c.dim||"—")+" (m) est conçue en charpente métallique. La plateforme constituant le récepteur de charge de cet Instrument de Pesage à Fonctionnement Non Automatique repose sur "+nb+" capteurs de charge "+esc(cap.marque||"—")+" / "+esc(cap.modele||"—")+" "+(num(cap.emax)||"—")+" t, ces derniers sont reliés à l'indicateur "+esc(ind.type||"—")+" de marque "+esc(ind.marque||"—")+" avec un "+esc((c.scellement||"scellement électronique").toLowerCase())+" via une boîte de jonction "+esc(bj.conf||"—")+" de marque "+esc(bj.marque||"—")+", type "+esc(bj.type||"—")+".";
+
+  const conclusion = "Considérant la réponse de Monsieur le Directeur d'Unité de Pesage et Contrôle Industriel (Réf : "+esc(S.conc.ref1)+") à la correspondance de Monsieur le Directeur de l'Office Algérien de Métrologie (N° Réf : "+esc(S.conc.ref2)+").<br><br>Et étant donné que les erreurs relevées des résultats des essais effectués sont dans les marges des erreurs maximales tolérées par la réglementation en vigueur, cet Instrument de Pesage à Fonctionnement Non Automatique faisant l'objet de la mission (N° Réf : "+esc(S.conc.ref3)+") est considéré conforme aux exigences métrologiques réglementaires.<br><br>Les résultats des essais sont consignés en annexe.";
+
+  const r1 = V.exact, r2 = V.excentration, r3 = V.mobilite, r4 = V.fidelite, r5 = V.fluage;
+
+  $("#rapport").innerHTML = ""
+  + "<div class=\"page\">"+entete()
+    + "<h1 class=\"titre-rp\">RAPPORT D'ESSAIS<br>D'APPROBATION PROVISOIRE DE MODÈLE</h1>"
+    + "<div class=\"sous-titre-rp\">"+esc(titre)+"</div>"
+    + "<div class=\"ligne-centre\">Indicateur : <b>"+esc(ind.type||"—")+"</b> ; Capteurs de Charge : <b>"+esc(cap.marque||"—")+"-"+esc(cap.modele||"")+(num(cap.emax)?"/"+num(cap.emax)+"t":"")+"</b>.</div>"
+    + "<div class=\"bloc-rp\" style=\"margin-top:14mm\">"
+      + "<p><b>Lieu d'installation :</b></p><p style=\"margin-left:10mm\">- "+esc(g.lieu||"—")+"</p>"
+      + "<p style=\"margin-top:8mm\"><b>Essais effectués par :</b></p>"
+      + "<p style=\"margin-left:10mm\">- M. "+esc(g.p1nom||"—")+" ..."+esc(g.p1role)+".</p>"
+      + "<p style=\"margin-left:10mm\">- M. "+esc(g.p2nom||"—")+" ..."+esc(g.p2role)+".</p>"
+      + "<p style=\"margin-left:10mm\">- M. "+esc(g.p3nom||"—")+" ..."+esc(g.p3role)+".</p>"
+    + "</div>"
+    + "<div class=\"ligne-centre\" style=\"margin-top:22mm;font-weight:700\">"+dateFr(g.dateRapport).toUpperCase()+"</div>"
+    + pied(1) + "</div>"
+
+  + "<div class=\"page\">"+entete()
+    + "<div class=\"bloc-rp\"><h3>I - Identification technique :</h3>"
+      + "<p><b>Nature de l'instrument :</b> Instrument de Pesage à Fonctionnement Non Automatique (Pont Bascule électronique) ;</p>"
+      + "<p><b>Marque :</b> "+esc(g.marque||"—")+" ;</p>"
+      + "<p><b>Demandeur :</b> "+esc(g.demandeur||"—")+"</p>"
+      + "<p style=\"margin-left:6mm\"><b>Direction générale</b> : "+esc(g.adrDG||"—")+" ;</p>"
+      + "<p style=\"margin-left:6mm\"><b>Unité</b> : "+esc(g.adrUnite||"—")+".</p></div>"
+    + "<div class=\"bloc-rp\"><h3>Description de l'instrument :</h3><p style=\"text-align:justify\">"+description+"</p></div>"
+    + "<div class=\"bloc-rp\"><h3>Caractéristiques :</h3><ul>"
+      + "<li>Catégorie de l'instrument : "+esc(c.categorie)+" ;</li>"
+      + "<li>Portée maximale (Max) = "+fmtKg(num(c.max))+" kg ;</li>"
+      + "<li>Portée minimale (Min) = "+fmtKg(num(c.min))+" kg ;</li>"
+      + "<li>Échelon de vérification / graduation : e = d = "+fmtKg(num(c.e))+" kg ;</li>"
+      + "<li>Classe d'exactitude : "+esc(c.classe)+" ;</li>"
+      + "<li>Nombre de points d'appui : ("+nb+").</li>"
+      + "<li>"+esc(c.scellement)+".</li></ul></div>"
+    + "<div class=\"bloc-rp\"><h3>Indicateur de charge :</h3><ul>"
+      + "<li>Marque : "+esc(ind.marque)+" ;</li><li>Type : "+esc(ind.type)+" ;</li>"
+      + "<li>Fabricant : "+esc(ind.fabricant)+" ;</li><li>N° de série : "+esc(ind.serie)+".</li></ul></div>"
+    + "<div class=\"figs\">"+imgHTML("ind","Indicateur de charge")+imgHTML("plaque","Plaque signalétique Indicateur")+"</div>"
+    + pied(2) + "</div>"
+
+  + "<div class=\"page\">"+entete()
+    + "<div class=\"bloc-rp\"><h3>Capteurs de charge :</h3><ul>"
+      + "<li>Marque : "+esc(cap.marque)+" ;</li><li>Modèle : "+esc(cap.modele)+" ;</li>"
+      + "<li>Classe d'exactitude : "+esc(cap.classe)+" ;</li>"
+      + "<li>E max : "+fmtKg(num(cap.emax))+" t, E min : "+fmtKg(num(cap.emin))+" t, E lim : "+fmtKg(num(cap.elim))+" t ;</li>"
+      + "<li>Température de fonctionnement : "+esc(c.temp)+" ;</li>"
+      + "<li>Tension d'alimentation de référence : "+esc(cap.tension)+" ;</li>"
+      + "<li>Signal de sortie : Analogique ;</li>"
+      + "<li>Impédance d'entrée = "+esc(cap.zin)+" ;</li>"
+      + "<li>Impédance de sortie = "+esc(cap.zout)+" ;</li>"
+      + "<li>Sensibilité nominale = "+esc(cap.sensib)+" ;</li>"
+      + "<li>Fabricant : "+esc(cap.fabricant)+" ;</li>"
+      + "<li>N° de série : "+esc(cap.series)+".</li></ul></div>"
+    + "<div class=\"bloc-rp\"><h3>Dimension du tablier (plateforme) :</h3>"
+      + "<p style=\"text-align:center;font-weight:700\">- "+esc(c.dim)+" (m).</p></div>"
+    + "<div class=\"figs\">"+imgHTML("cap","Capteur de charge")+imgHTML("tablier","Dimension du tablier")+"</div>"
+    + "<div class=\"bloc-rp\"><h3>Boîte de jonction :</h3><ul>"
+      + "<li>Marque : "+esc(bj.marque)+" ;</li><li>Modèle : "+esc(bj.type)+" ;</li>"
+      + "<li>Degré de protection : "+esc(c.ip)+" ;</li>"
+      + "<li>Configuration : "+esc(bj.conf)+" ;</li>"
+      + "<li>"+esc(c.scellement)+".</li></ul></div>"
+    + "<div class=\"figs\">"+imgHTML("bj","Boîte de jonction scellée")+"</div>"
+    + pied(3) + "</div>"
+
+  + "<div class=\"page\">"+entete()
+    + "<div class=\"bloc-rp\"><h3>II - Essais effectués :</h3>"
+      + "<table class=\"rpt\">"
+      + "<tr><th style=\"width:70%\">Nature des essais</th><th>Succès</th><th>Échec</th></tr>"
+      + "<tr><td class=\"g\">1) Essai de performance de pesage (exactitude).</td><td>"+(r1?"✓":"")+"</td><td>"+(r1?"":"✓")+"</td></tr>"
+      + "<tr><td class=\"g\">2) Essai d'excentration.</td><td>"+(r2?"✓":"")+"</td><td>"+(r2?"":"✓")+"</td></tr>"
+      + "<tr><td class=\"g\">3) Essai de mobilité.</td><td>"+(r3?"✓":"")+"</td><td>"+(r3?"":"✓")+"</td></tr>"
+      + "<tr><td class=\"g\">4) Essai de fidélité.</td><td>"+(r4?"✓":"")+"</td><td>"+(r4?"":"✓")+"</td></tr>"
+      + "<tr><td class=\"g\">5) Essai de fluage.</td><td>"+(r5?"✓":"")+"</td><td>"+(r5?"":"✓")+"</td></tr>"
+      + "</table></div>"
+    + "<div class=\"bloc-rp\"><h3>Conclusion :</h3><p style=\"text-align:justify\">"+conclusion+"</p></div>"
+    + "<div class=\"bloc-rp\" style=\"margin-top:10mm\"><p style=\"font-weight:700;text-decoration:underline\">Fait à "+esc(g.faitA||"—")+", le "+dateFr(g.dateRapport)+"</p></div>"
+    + "<div class=\"signatures\">"
+      + "<div>"+esc(g.p1nom)+"<br><b>"+esc(g.p1role)+"</b></div>"
+      + "<div>"+esc(g.p2nom)+"<br><b>"+esc(g.p2role)+"</b></div>"
+      + "<div>"+esc(g.p3nom)+"<br><b>"+esc(g.p3role)+"</b></div>"
+    + "</div>"
+    + pied(4) + "</div>"
+
+  + "<div class=\"page\">"+entete()
+    + "<div class=\"bloc-rp\" style=\"text-align:center\">"
+      + "<h3 style=\"text-decoration:none;font-size:14px\">III - ANNEXE</h3>"
+      + "<h3 style=\"text-decoration:none;font-size:13px\">RÉSULTATS DES ESSAIS</h3>"
+      + "<p style=\"font-weight:700\">"+esc(designation)+"</p></div>"
+    + "<div class=\"bloc-rp\"><h3>MOYENS D'ESSAIS :</h3><ul>"+moyens+"</ul></div>"
+    + "<div class=\"bloc-rp\"><h3>1) Essai de performance de pesage (exactitude) :</h3>"
+      + "<p>Calcul de l'erreur E₀ à une charge proche de zéro, 10 e = "+fmtKg(10*num(c.e))+" kg (sachant que la portée de cet IPFNA est de "+fmtKg(num(c.max)/(num(c.e)||1))+" e) :</p>"
+      + "<p style=\"margin-left:6mm\"><b>E₀ = I₀ − L₀ + ½ e − ΔL₀</b></p>"
+      + "<p style=\"margin-left:6mm\">I₀ = "+fmtKg(num(S.e0.I))+" kg ; L₀ = "+fmtKg(num(S.e0.L))+" kg ; ΔL₀ = "+fmtKg(num(S.e0.dL))+" kg.</p>"
+      + "<p style=\"margin-left:6mm\"><b>E₀ = "+fmtKg(e0v)+" kg.</b></p></div>"
+    + "<div class=\"bloc-rp\"><h3>a) Détermination des tares :</h3>"
+      + "<table class=\"rpt\">"
+      + "<tr><th style=\"width:40%\">LES TARES</th><th>INDUCTION</th><th>ΔL</th><th>LA CHARGE RÉELLE</th></tr>"
+      + taresRows + "</table></div>"
+    + pied(5) + "</div>"
+
+  + "<div class=\"page\">"+entete()
+    + "<div class=\"bloc-rp\"><h3>b) Tableaux des résultats :</h3>"
+      + "<p>Erreur : <b>E = I − L + ½ e − ΔL</b> &nbsp;&nbsp;•&nbsp;&nbsp; Erreur corrigée : <b>Ec = E − E₀</b></p>"
+      + "<table class=\"rpt\">"
+      + "<tr><th>Charge [kg]</th><th>I [kg] ↓</th><th>I [kg] ↑</th><th>ΔL [kg] ↓</th><th>ΔL [kg] ↑</th><th>E [kg] ↓</th><th>E [kg] ↑</th><th>Ec [kg] ↓</th><th>Ec [kg] ↑</th><th>EMT (+/-) [kg]</th></tr>"
+      + exactRows + "</table>"
+      + "<p class=\"checkline\">"+croix(r1)+"</p></div>"
+    + "<div class=\"bloc-rp\"><h3>2) Essais d'excentration de charge :</h3>"
+      + "<p>La fraction nécessaire de la portée maximale doit être appliquée à chaque point d'appui :<br>"
+      + "La charge appliquée L = "+fmtKg(num(S.exc.L))+" kg ;</p>"
+      + "<p>Erreur : E = I − L + ½ e − ΔL &nbsp;&nbsp;•&nbsp;&nbsp; Erreur corrigée : Ec = E − E₀</p>"
+      + "<div class=\"positions-g\"><table><tr><td>1</td><td>2</td><td>3</td></tr><tr><td>4</td><td>5</td><td>6</td></tr></table></div>"
+      + "<table class=\"rpt\">"
+      + "<tr><th>Charge [kg]</th><th>Position</th><th>Indication [kg]</th><th>ΔL [kg]</th><th>E [kg]</th><th>Ec [kg]</th><th>EMT (+/-) [kg]</th></tr>"
+      + excRows + "</table>"
+      + "<p class=\"checkline\">"+croix(r2)+"</p></div>"
+    + pied(6) + "</div>"
+
+  + "<div class=\"page\">"+entete()
+    + "<div class=\"bloc-rp\"><h3>3) Essai de mobilité :</h3>"
+      + "<table class=\"rpt\">"
+      + "<tr><th>Charge [kg]</th><th>Indication I₁ [kg]</th><th>Charge enlevée [kg]</th><th>Ajout de 1/10 d [kg]</th><th>Charge sup. de 1,4 d [kg]</th><th>Indication I₂ [kg]</th><th>(I₂ − I₁) [kg]</th></tr>"
+      + mobRows + "</table>"
+      + "<p class=\"checkline\">"+croix(r3)+"</p></div>"
+    + "<div class=\"bloc-rp\"><h3>4) Essai de fidélité :</h3>"
+      + "<p>a) Une série de trois pesées avec une charge proche de ½ Pmax ;</p>"
+      + "<p>P = I + ½ e − ΔL.</p>"
+      + "<table class=\"rpt\">"
+      + "<tr><th>Essai</th><th>Indication de charge I [kg]</th><th>Charge add. ΔL [kg]</th><th>P [kg]</th><th>EMT (+/-) [kg]</th></tr>"
+      + fidRows(S.fid1) + "</table>"
+      + "<p><b>P<sub>max</sub> − P<sub>min</sub> = "+(et1===null?"—":fmtKg(et1))+" kg ;</b></p>"
+      + "<p style=\"margin-top:4mm\">b) Une série de trois pesées avec une charge proche de Pmax ;</p>"
+      + "<p>P = I + ½ e − ΔL.</p>"
+      + "<table class=\"rpt\">"
+      + "<tr><th>Essai</th><th>Indication de charge I [kg]</th><th>Charge add. ΔL [kg]</th><th>P [kg]</th><th>EMT (+/-) [kg]</th></tr>"
+      + fidRows(S.fid2) + "</table>"
+      + "<p><b>P<sub>max</sub> − P<sub>min</sub> = "+(et2===null?"—":fmtKg(et2))+" kg ;</b></p>"
+      + "<p class=\"checkline\">"+croix(r4)+"</p></div>"
+    + pied(7) + "</div>"
+
+  + "<div class=\"page\">"+entete()
+    + "<div class=\"bloc-rp\"><h3>5) Essai de fluage :</h3>"
+      + "<p style=\"text-align:justify\">"+esc(S.fluage.description)+"</p>"
+      + "<p>P = I + ½ e − ΔL ;</p>"
+      + "<p>ΔP : Variation d'indication en kg.</p>"
+      + "<table class=\"rpt\">"
+      + "<tr><th>Charge [kg]</th><th>Instant de lecture</th><th>I [kg]</th><th>ΔL [kg]</th><th>P [kg]</th><th>ΔP [kg]</th></tr>"
+      + fluRows + "</table>"
+      + "<p class=\"checkline\">"+croix(r5)+"</p></div>"
+    + "<div class=\"encadre\">"
+      + (window._regles ?
+        ("<b>Rappel des critères appliqués ("+esc(window._regles.reference)+" — "+(window._regles.typeVerification==="service"?"vérification en service":"vérification initiale")+", classe "+esc(c.classe)+") :</b><br>"
+        + "EMT : "+window._regles.emtRanges.map(p=>esc(p.enE)+" = "+fmtKg(p.emt)+" kg ("+fmtKg(p.de)+" à "+fmtKg(p.a)+" kg)").join(" • ")+"."+"<br>"
+        + "Fluage : ΔP(00→30) ≤ 0,5 e et ΔP(15→30) ≤ 0,2 e • Fidélité : P<sub>max</sub> − P<sub>min</sub> ≤ |EMT| • E₀ = "+fmtKg(e0v)+" kg.")
+        : "<b>"+esc(t("cfg.rap.incomplet"))+"</b>")
+}
+
+/* ---------- actions ---------- */
+function ouvrirApercu(){ calculerTout(); journaliserCalcul(); document.body.classList.add("apercu"); window.scrollTo(0,0); }
+function fermerApercu(){ document.body.classList.remove("apercu"); }
+function imprimer(){ calculerTout(); journaliserCalcul(); setTimeout(function(){ window.print(); }, 120); }
+function chargerExemple(){
+  if(!confirm(t("conf.exemple"))) return;
+  S = exemple(); localStorage.setItem(CLE, JSON.stringify(S)); location.reload();
+}
+function reinitialiser(){
+  if(!confirm(t("conf.reset"))) return;
+  S = defaut(); localStorage.removeItem(CLE); location.reload();
+}
+function ouvrirAide(){ document.body.classList.add("aide"); }
+function fermerAide(){ document.body.classList.remove("aide"); }
+
+/* ---------- mise en forme des tableaux (colonnes alignees + scroll) ---------- */
+function envelopperTableaux(){
+  $$("table.edt").forEach(tb=>{
+    if(!tb.classList.contains("flow") && !tb.parentElement.classList.contains("tscroll")){
+      const dv = document.createElement("div");
+      dv.className = "tscroll";
+      tb.parentElement.insertBefore(dv, tb);
+      dv.appendChild(tb);
+    }
+  });
+}
+
+/* ---------- demarrage ---------- */
+appliquerLangue();
+lierChamps();
+envelopperTableaux();
+rendreTableaux();
+apercuPhotos();
+calculerTout();
+window.addEventListener("afterprint", fermerApercu);
+</script>
+
+<footer id="pied">by Derbal Qamareddine — Annexe Skikda</footer>
+
+</body>
+</html>
