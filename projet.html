@@ -60,14 +60,11 @@
   table.edt td.suppr{background:#fff;width:30px}
   table.edt button.del{border:0;background:none;color:var(--ko);font-size:16px;cursor:pointer;font-weight:700;padding:4px 8px}
   .barre{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
-  .barre-donnees{margin-bottom:4px}
   .verdict{padding:6px 14px;border-radius:20px;font-weight:700;font-size:12.5px;display:inline-block}
   .v-ok{background:#dcf3e3;color:var(--ok)} .v-ko{background:#fbe0e0;color:var(--ko)} .v-inc{background:#e8ecf1;color:#55636f}
   #cfgEtat{display:none;background:#fbe0e0;color:var(--ko);border:1px solid #e4a5a5;border-radius:8px;padding:10px 14px;font-size:12.5px;font-weight:600;margin:8px 0 12px}
   table.edt td.g{font-size:10.5px;color:#63748a}
   .mini{font-size:11px;color:#63748a}
-  .actionsmobile{display:none;position:fixed;bottom:0;left:0;right:0;z-index:40;background:#12263d;padding:8px 10px;gap:8px;justify-content:center;box-shadow:0 -2px 10px rgba(0,0,0,.3)}
-  .actionsmobile .btn{flex:1;max-width:170px}
   /* ---- Dossier (archives) ---- */
   #dossierModal{display:none;position:fixed;inset:0;z-index:70;background:rgba(10,25,45,.55);overflow:auto;padding:20px 10px}
   body.dossier #dossierModal{display:block}
@@ -75,7 +72,6 @@
   #barreApercu{display:none;position:fixed;top:0;left:0;right:0;z-index:60;background:#12263d;color:#fff;padding:8px 16px;gap:10px;align-items:center}
   body.apercu #barreApercu{display:flex}
   body.apercu #app{display:none}
-  body.apercu .actionsmobile{display:none}
   body.apercu #rapport{display:block;position:fixed;inset:44px 0 0 0;overflow:auto;background:#5a6570;padding:16px 0 60px;z-index:50}
   body.apercu #rapport .page{zoom:.72;margin:0 auto 14px}
   /* ---- Aide ---- */
@@ -124,16 +120,15 @@
   @page{size:A4;margin:0}
   @media print{
     body{background:#fff}
-    #app,#barreApercu,#aideModal,.actionsmobile{display:none!important}
+    #app,#barreApercu,#aideModal{display:none!important}
     #rapport{display:block!important;position:static!important}
     body.apercu #rapport .page{zoom:1}
     .page{box-shadow:none;margin:0;width:auto;min-height:auto;padding:13mm 15mm 18mm}
   }
   @media (max-width:760px){
     nav{display:none}
-    main{padding:12px 10px 90px}
+    main{padding:12px 10px}
     section.carte{padding:14px 12px}
-    .actionsmobile{display:flex}
     header.app{padding:10px 12px}
     header.app h1{font-size:14px}
     .btn{padding:7px 10px;font-size:12px}
@@ -152,6 +147,7 @@
   <button class="btn btn-bl" onclick="ouvrirAide()">❓ <span data-i18n="btn.aide">Aide</span></button>
   <button class="btn btn-or" onclick="chargerExemple()" data-i18n="btn.exemple" title="Remplit le formulaire vide avec le jeu de données d'essai (ENR/UPCI)">🧪 Test</button>
   <button class="btn btn-rouge" onclick="reinitialiser()" data-i18n="btn.reset">↺ Réinitialiser</button>
+  <button class="btn btn-bl" onclick="ouvrirDossier()" data-i18n="btn.dossier">🗂 Dossier</button>
 </header>
 
 <div class="layout" id="app">
@@ -186,11 +182,6 @@
   <section class="carte" id="secGen">
     <h2 data-i18n="sec.gen.h">Informations générales</h2>
     <p class="aide" data-i18n="sec.gen.aide">Ces informations apparaissent sur la page de garde, l'identification technique et la conclusion du rapport.</p>
-    <div class="barre barre-donnees">
-      <button class="btn btn-gr" onclick="exporterJSON()" data-i18n="btn.jsonout">⬇ JSON</button>
-      <button class="btn btn-gr" onclick="document.getElementById('impJSON').click()" data-i18n="btn.jsonin">⬆ Importer</button>
-      <input type="file" id="impJSON" accept=".json" style="display:none" onchange="importerJSON(this)">
-    </div>
     <div class="grid">
       <div class="champ"><label data-i18n="gen.wilaya">Annexe de la Wilaya</label><input data-path="gen.wilaya" placeholder="SKIKDA" data-i18n-ph="ph.skikda"></div>
       <div class="champ"><label data-i18n="gen.lieu">Lieu d'installation</label><input data-path="gen.lieu" data-i18n-ph="ph.lieu"></div>
@@ -465,10 +456,7 @@
   <section class="carte" id="secAudit">
     <h2 data-i18n="sec.audit.h">Journal d'audit des calculs</h2>
     <p class="aide" data-i18n="sec.audit.aide">Chaque saisie, résultat calculé, limite utilisée et modification manuelle est enregistrée avec la référence réglementaire et l'utilisateur.</p>
-    <div class="barre">
-      <button class="btn btn-bl" onclick="ouvrirDossier()" data-i18n="btn.dossier">🗂 Dossier</button>
-      <button class="btn btn-rouge" onclick="viderAudit()" data-i18n="audit.vider">🗑 Vider le journal</button>
-    </div>
+    <div class="barre"><button class="btn btn-rouge" onclick="viderAudit()" data-i18n="audit.vider">🗑 Vider le journal</button></div>
     <table class="edt flow" id="tabAudit"><thead><tr>
       <th data-i18n="audit.date">Date / heure</th><th data-i18n="audit.user">Utilisateur</th>
       <th data-i18n="audit.type">Type</th><th data-i18n="audit.cible">Champ / essai</th>
@@ -478,14 +466,6 @@
   </section>
 
   </main>
-</div>
-
-<div class="actionsmobile">
-  <button class="btn btn-or" onclick="ouvrirApercu()" data-i18n="btn.apercu">👁 Aperçu</button>
-  <button class="btn btn-vert" onclick="imprimer()" data-i18n="btn.imprimer2">🖨 PDF</button>
-  <button class="btn btn-or" onclick="chargerExemple()" data-i18n="btn.exemple">🧪 Test</button>
-  <button class="btn btn-bl" onclick="ouvrirAide()" data-i18n="btn.aide">❓ Aide</button>
-  <button class="btn btn-bl" onclick="ouvrirDossier()" data-i18n="btn.dossier">🗂 Dossier</button>
 </div>
 
 <div id="barreApercu">
@@ -509,7 +489,6 @@
       <h3>💾 Vos données</h3>
       <ul>
         <li>Tout est <b>sauvegardé automatiquement</b> dans votre appareil (aucune donnée n'est envoyée sur Internet).</li>
-        <li><b>⬇ JSON</b> : exportez vos données pour les archiver ; <b>⬆ Importer</b> pour les restaurer sur un autre appareil.</li>
         <li>L'application démarre sur un <b>formulaire vide</b> : saisissez vos propres données.</li><li><b>🧪 Test</b> : remplit le formulaire avec un rapport complet type (ENR/UPCI) pour comprendre la saisie ; <b>↺ Réinitialiser</b> repart d'une fiche vide.</li>
       </ul>
       <h3>📱 Installation sur téléphone (Android / iPhone)</h3>
@@ -534,7 +513,6 @@
       <h3>💾 بياناتك</h3>
       <ul>
         <li>كل شيء <b>يُحفظ تلقائيًا</b> في جهازك (لا تُرسل أي بيانات إلى الإنترنت).</li>
-        <li><b>⬇ JSON</b> : صدّر بياناتك للأرشفة؛ <b>⬆ استيراد</b> لاسترجاعها على جهاز آخر.</li>
         <li>يبدأ التطبيق بـ<b>استمارة فارغة</b> : أدخل بياناتك الخاصة.</li><li><b>🧪 اختبار</b> : يملأ الاستمارة بتقرير كامل نموذجي (ENR/UPCI) لفهم طريقة الإدخال؛ <b>↺ إعادة تعيين</b> يعيد البدء من ورقة فارغة.</li>
       </ul>
       <h3>📱 التثبيت على الهاتف (أندرويد / آيفون)</h3>
@@ -792,7 +770,7 @@ fr:{
 "app.title":"Rapport d'Essais — Approbation Provisoire de Modèle",
 "app.sous":"Instrument de Pesage à Fonctionnement Non Automatique (Pont-Bascule électronique) — Calculs automatiques & PDF",
 "btn.apercu":"👁 Aperçu du rapport","btn.imprimer":"🖨 Imprimer / PDF","btn.imprimer2":"🖨 PDF",
-"btn.aide":"Aide","btn.exemple":"🧪 Test","btn.jsonout":"⬇ JSON","btn.jsonin":"⬆ Importer","btn.reset":"↺ Réinitialiser",
+"btn.aide":"Aide","btn.exemple":"🧪 Test","btn.reset":"↺ Réinitialiser",
 "nav.id":"Identification","nav.gen":"Informations générales","nav.car":"Caractéristiques métrologiques","nav.ind":"Indicateur de charge",
 "nav.cap":"Capteurs de charge","nav.bj":"Boîte de jonction","nav.photos":"Photos & logo","nav.essais":"Essais",
 "nav.e0":"Erreur E₀ à vide","nav.tares":"a) Détermination des tares","nav.exact":"1) Performance de pesage",
@@ -859,7 +837,7 @@ fr:{
 "ph.des":"Désignation","ph.kg":"kg","ph.pos":"01","ph.min":"00 min","ph.moy":"Moyen d'essai…","ph.skikda":"SKIKDA","ph.lieu":"Usine, chantier…","ph.marque":"Marque","ph.demandeur":"Société / organisme","ph.dim":"3,4 × 18","ph.ip":"IP65","ph.conf":"6 entrées / 1 sortie",
 "conf.exemple":"Charger l'exemple type (ENR/UPCI) ? Les données actuelles seront remplacées.",
 "conf.reset":"Effacer toutes les données et repartir d'un rapport vide ?",
-"alert.json":"Fichier JSON invalide.","kg":"kg","btn.del":"Supprimer la ligne","btn.retirer":"retirer",
+"kg":"kg","btn.del":"Supprimer la ligne","btn.retirer":"retirer",
 "v.inc":"Configuration métrologique incomplète",
 "cfg.banner":"Configuration métrologique incomplète — verdicts suspendus : {0}",
 "cfg.mq.ref":"référence réglementaire","cfg.mq.max":"Max","cfg.mq.min":"Min","cfg.mq.e":"échelon e","cfg.mq.d":"échelon d","cfg.mq.classe":"classe de précision","cfg.mq.classeRef":"classe non prévue par la référence réglementaire","cfg.mq.verif":"type de vérification",
@@ -880,7 +858,7 @@ ar:{
 "app.title":"تقرير التجارب — الاعتماد المؤقت للطراز",
 "app.sous":"جهاز وزن ذو تشغيل غير آلي (ميزان جسر إلكتروني) — حسابات آلية وإخراج PDF",
 "btn.apercu":"👁 معاينة التقرير","btn.imprimer":"🖨 طباعة / PDF","btn.imprimer2":"🖨 PDF",
-"btn.aide":"مساعدة","btn.exemple":"🧪 اختبار","btn.jsonout":"⬇ تصدير JSON","btn.jsonin":"⬆ استيراد","btn.reset":"↺ إعادة تعيين",
+"btn.aide":"مساعدة","btn.exemple":"🧪 اختبار","btn.reset":"↺ إعادة تعيين",
 "nav.id":"التعريف","nav.gen":"معلومات عامة","nav.car":"الخصائص المترولوجية","nav.ind":"شاشة العرض",
 "nav.cap":"كباشير الحمل","nav.bj":"صندوق التوصيل","nav.photos":"الصور والشعار","nav.essais":"التجارب",
 "nav.e0":"الخطأ E₀ قرب الصفر","nav.tares":"أ) تحديد الأوزان المرجعية","nav.exact":"1) أداء الوزن (الدقة)",
@@ -947,7 +925,7 @@ ar:{
 "ph.des":"التسمية","ph.kg":"كغ","ph.pos":"01","ph.min":"00 د","ph.moy":"وسيلة التجربة…","ph.skikda":"سكيكدة","ph.lieu":"مصنع، ورشة…","ph.marque":"العلامة","ph.demandeur":"الشركة / الجهة","ph.dim":"3,4 × 18","ph.ip":"IP65","ph.conf":"6 مداخل / 1 مخرج",
 "conf.exemple":"تحميل المثال النموذجي (ENR/UPCI) ؟ ستُستبدل البيانات الحالية.",
 "conf.reset":"حذف جميع البيانات والبدء بتقرير فارغ ؟",
-"alert.json":"ملف JSON غير صالح.","kg":"كغ","btn.del":"حذف السطر","btn.retirer":"إزالة",
+"kg":"كغ","btn.del":"حذف السطر","btn.retirer":"إزالة",
 "v.inc":"الإعدادات المترولوجية غير مكتملة",
 "cfg.banner":"الإعدادات المترولوجية غير مكتملة — تم تعليق الأحكام : {0}",
 "cfg.mq.ref":"المرجع التنظيمي","cfg.mq.max":"Max","cfg.mq.min":"Min","cfg.mq.e":"التدرج e","cfg.mq.d":"التدرج d","cfg.mq.classe":"فئة الدقة","cfg.mq.classeRef":"فئة غير منصوص عليها في المرجع التنظيمي","cfg.mq.verif":"نوع التحقق",
@@ -1791,25 +1769,6 @@ function chargerExemple(){
 function reinitialiser(){
   if(!confirm(t("conf.reset"))) return;
   S = defaut(); localStorage.removeItem(CLE); location.reload();
-}
-function exporterJSON(){
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(S,null,2)], {type:"application/json"}));
-  a.download = "rapport-essais-donnees.json"; a.click();
-}
-function importerJSON(inp){
-  const f = inp.files[0]; if(!f) return;
-  const rd = new FileReader();
-  rd.onload = e=>{
-    try{
-      const d = JSON.parse(e.target.result);
-      if(!d || typeof d!=="object" || !("gen" in d)) throw 0;
-      S = Object.assign(defaut(), d);
-      localStorage.setItem(CLE, JSON.stringify(S)); location.reload();
-    }catch(err){ alert(t("alert.json")); }
-    inp.value = "";
-  };
-  rd.readAsText(f);
 }
 function ouvrirAide(){ document.body.classList.add("aide"); }
 function fermerAide(){ document.body.classList.remove("aide"); }
